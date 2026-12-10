@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Red Municipal de Salud Comunitaria: plataforma web inclusiva para reservar citas médicas, comprender términos de salud y coordinar el cuidado familiar.">
+  <title>Red Municipal de Salud Comunitaria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <!-- Encabezado principal -->
+  <header class="app-header" role="banner">
+    <div class="container header-inner">
+      <a href="#contenido-principal" class="brand" aria-label="Red Municipal de Salud Comunitaria - Inicio">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="12" fill="url(#brandGrad)"/>
+            <path d="M20 9.5C15.8 9.5 12.5 12.8 12.5 17C12.5 23.2 20 29.8 20 29.8C20 29.8 27.5 23.2 27.5 17C27.5 12.8 24.2 9.5 20 9.5Z" fill="#FFFFFF" fill-opacity="0.22"/>
+            <path d="M18 12.5H22V17.5H27V21.5H22V26.5H18V21.5H13V17.5H18V12.5Z" fill="#FFFFFF"/>
+            <circle cx="30" cy="10" r="4" fill="#20B89A"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#4DA3E8"/>
+                <stop offset="1" stop-color="#2B72B5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Red Municipal de Salud</strong>
+          <small>Salud Comunitaria Inclusiva</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Navegación entre perfiles de usuario">
+        <button type="button" class="nav-pill is-active" data-view="nuevos" aria-current="page">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8"/>
+          </svg>
+          <span>Primera cita</span>
+        </button>
+        <button type="button" class="nav-pill" data-view="accesibilidad" aria-current="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="5" r="2"/>
+            <path d="M5 9h14M12 9v11M9 20l3-6 3 6"/>
+          </svg>
+          <span>Accesibilidad</span>
+        </button>
+        <button type="button" class="nav-pill" data-view="familia" aria-current="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="9" cy="8" r="3"/>
+            <circle cx="16.5" cy="9.5" r="2.5"/>
+            <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 19c0-2 1.5-3.5 3.5-3.5s3 1.5 3 3.5"/>
+          </svg>
+          <span>Familia</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btn-header-counter" class="status-counter-btn" aria-label="Ver resumen rápido de citas y recordatorios activos">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="3"/>
+            <path d="M8 2v4M16 2v4M3 10h18"/>
+          </svg>
+          <span><strong id="header-citas-count">0</strong> citas</span>
+          <span class="counter-divider" aria-hidden="true">·</span>
+          <span><strong id="header-avisos-count">0</strong> avisos</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de estado del sistema -->
+  <div class="system-status-bar" role="region" aria-label="Estado actual del sistema">
+    <div class="container status-bar-inner">
+      <div class="status-indicator">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Vista activa: <strong id="active-view-label">Personas nuevas en el sistema médico</strong></span>
+        <span id="a11y-status-pill" class="a11y-status-pill" hidden>Ajustes visuales activos</span>
+      </div>
+      <div id="live-status-message" class="live-status-message" role="status" aria-live="polite">
+        Plataforma lista. Selecciona un servicio o usa SaludGuía IA para recibir orientación paso a paso.
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor principal tipo aplicación (Contenido + Asistente IA) -->
+  <div class="container app-workspace">
+    <main id="contenido-principal" class="main-column" tabindex="-1">
+
+      <!-- ================================================================
+           PANTALLA 1: PERSONAS NUEVAS EN EL SISTEMA MÉDICO
+      ================================================================= -->
+      <section id="view-nuevos" class="view-section is-active" aria-labelledby="titulo-nuevos">
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-badge">Guía paso a paso · Lenguaje claro</span>
+            <h1 id="titulo-nuevos">Reserva tu primera cita sin complicaciones</h1>
+            <p class="hero-subtitle">Encuentra tu especialidad, entiende cada término médico sin tecnicismos y activa recordatorios para llegar preparado.</p>
+            <form id="form-search-nuevos" class="capsule-search" role="search" aria-label="Buscar especialidades y términos médicos">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+              </span>
+              <label for="search-nuevos" class="sr-only">Buscar especialidad o término médico</label>
+              <input id="search-nuevos" type="search" placeholder="Ej. Medicina general, triaje, pediatría, profilaxis..." autocomplete="off">
+              <button type="submit" class="search-action-btn" aria-label="Buscar especialidad o término">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Filtros en píldoras -->
+        <div class="section-toolbar">
+          <h2 class="section-heading">Especialidades y trámites explicados</h2>
+          <div id="nuevos-filters" class="pill-group" role="group" aria-label="Filtrar por categoría de atención">
+            <button type="button" class="filter-pill is-active" data-category="todas" aria-pressed="true">Todas</button>
+            <button type="button" class="filter-pill" data-category="Medicina General" aria-pressed="false">Medicina General</button>
+            <button type="button" class="filter-pill" data-category="Pediatría" aria-pressed="false">Pediatría</button>
+            <button type="button" class="filter-pill" data-category="Preventiva" aria-pressed="false">Preventiva</button>
+            <button type="button" class="filter-pill" data-category="Odontología" aria-pressed="false">Odontología</button>
+            <button type="button" class="filter-pill" data-category="Laboratorio" aria-pressed="false">Laboratorio</button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de servicios con términos interactivos -->
+        <div id="services-grid" class="cards-grid" aria-live="polite"></div>
+
+        <!-- Asistente de reserva guiado paso a paso -->
+        <section class="panel-card" aria-labelledby="titulo-wizard">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-wizard">Asistente de reserva paso a paso</h2>
+              <p class="muted-text">Te acompañamos en 3 pasos cortos. Ninguna cita se confirma hasta que pulses el botón final.</p>
+            </div>
+            <span id="wizard-step-badge" class="accent-chip">Paso 1 de 3</span>
+          </div>
+
+          <div class="progress-wrapper" aria-label="Progreso de reserva">
+            <div class="progress-steps">
+              <span class="step-label is-current" data-step-indicator="1">1. Especialidad</span>
+              <span class="step-label" data-step-indicator="2">2. Fecha y sede</span>
+              <span class="step-label" data-step-indicator="3">3. Confirmación</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33" id="wizard-progressbar">
+              <div class="progress-fill" id="wizard-progress-fill" style="width: 33%;"></div>
+            </div>
+          </div>
+
+          <form id="wizard-form" novalidate>
+            <!-- Paso 1 -->
+            <div class="wizard-pane is-active" data-step="1">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="wiz-especialidad">Elige la especialidad médica *</label>
+                  <select id="wiz-especialidad" required>
+                    <option value="">-- Selecciona una especialidad --</option>
+                    <option value="Medicina General">Medicina General (Chequeo inicial y triaje)</option>
+                    <option value="Pediatría">Pediatría (Control infantil y vacunas)</option>
+                    <option value="Medicina Preventiva">Medicina Preventiva (Tamizaje y presión)</option>
+                    <option value="Odontología">Odontología Comunitaria (Profilaxis y control)</option>
+                    <option value="Laboratorio Clínico">Laboratorio Clínico (Perfil lipídico y sangre)</option>
+                    <option value="Oftalmología">Oftalmología Básica (Control visual)</option>
+                  </select>
+                  <span class="field-error" id="err-wiz-especialidad" role="alert"></span>
+                </div>
+                <div class="form-field">
+                  <label for="wiz-motivo">¿Cuál es el motivo principal? (en tus propias palabras)</label>
+                  <input id="wiz-motivo" type="text" placeholder="Ej. Chequeo anual, dolor de garganta, renovación de receta">
+                </div>
+              </div>
+              <div class="wizard-actions">
+                <button type="button" id="btn-wiz-next-1" class="btn btn-primary">Continuar a fecha y sede</button>
+              </div>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="wizard-pane" data-step="2" hidden>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="wiz-sede">Centro de Salud Municipal *</label>
+                  <select id="wiz-sede" required>
+                    <option value="">-- Selecciona una sede --</option>
+                    <option value="Policlínico Municipal Central">Policlínico Municipal Central (Av. Los Álamos 240)</option>
+                    <option value="Centro Comunitario San Martín">Centro Comunitario San Martín (Jr. Unión 512)</option>
+                    <option value="Posta Integral Miraflores Sur">Posta Integral Miraflores Sur (Calle Las Flores 108)</option>
+                    <option value="Clínica Vecinal Norte">Clínica Vecinal Norte (Av. Progreso 890)</option>
+                  </select>
+                  <span class="field-error" id="err-wiz-sede" role="alert"></span>
+                </div>
+                <div class="form-field">
+                  <label for="wiz-fecha">Fecha de atención *</label>
+                  <input id="wiz-fecha" type="date" required>
+                  <span class="field-error" id="err-wiz-fecha" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <span class="field-label">Elige un horario disponible *</span>
+                <div id="wiz-horarios" class="slot-group" role="group" aria-label="Horarios disponibles">
+                  <button type="button" class="slot-btn" data-time="08:30">08:30</button>
+                  <button type="button" class="slot-btn" data-time="10:00">10:00</button>
+                  <button type="button" class="slot-btn" data-time="11:30">11:30</button>
+                  <button type="button" class="slot-btn" data-time="14:30">14:30</button>
+                  <button type="button" class="slot-btn" data-time="16:00">16:00</button>
+                </div>
+                <input type="hidden" id="wiz-hora" value="">
+                <span class="field-error" id="err-wiz-hora" role="alert"></span>
+              </div>
+
+              <div class="wizard-actions">
+                <button type="button" id="btn-wiz-prev-2" class="btn btn-secondary">Volver al paso 1</button>
+                <button type="button" id="btn-wiz-next-2" class="btn btn-primary">Revisar y confirmar</button>
+              </div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="wizard-pane" data-step="3" hidden>
+              <div class="summary-box" id="wiz-summary-box"></div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="wiz-nombre">Nombre del paciente *</label>
+                  <input id="wiz-nombre" type="text" placeholder="Ej. Elena Morales" value="Elena Morales" required>
+                  <span class="field-error" id="err-wiz-nombre" role="alert"></span>
+                </div>
+                <div class="form-field">
+                  <label for="wiz-telefono">Teléfono de aviso (opcional)</label>
+                  <input id="wiz-telefono" type="tel" placeholder="Ej. 987 654 321">
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="wiz-crear-recordatorio" checked>
+                <span>Crear recordatorio automático 24 horas antes con requisitos previos</span>
+              </label>
+
+              <div class="wizard-actions">
+                <button type="button" id="btn-wiz-prev-3" class="btn btn-secondary">Modificar fecha o sede</button>
+                <button type="submit" class="btn btn-primary">Confirmar mi cita médica</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="wizard-confirmation" class="confirmation-banner" hidden role="status" aria-live="polite">
+            <div>
+              <strong>¡Cita confirmada con éxito!</strong>
+              <p id="wizard-confirmation-text"></p>
+            </div>
+            <button type="button" id="btn-wiz-reset" class="btn btn-secondary">Reservar otra cita</button>
+          </div>
+        </section>
+
+        <!-- Panel de recordatorios activos -->
+        <section class="panel-card" id="panel-recordatorios" aria-labelledby="titulo-recordatorios">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-recordatorios">Tus recordatorios y requisitos previos</h2>
+              <p class="muted-text">Activa, pausa o agrega avisos para no olvidar ayunos, documentos o la hora de llegada.</p>
+            </div>
+            <span id="reminders-active-badge" class="accent-chip">0 activos</span>
+          </div>
+
+          <div id="reminders-list" class="reminders-list" aria-live="polite"></div>
+
+          <form id="form-new-reminder" class="sub-form" novalidate>
+            <h3>Crear nuevo recordatorio</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="rem-titulo">Título del aviso *</label>
+                <input id="rem-titulo" type="text" placeholder="Ej. Llegar 15 min antes a Medicina General" required>
+                <span class="field-error" id="err-rem-titulo" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="rem-fecha">Fecha y hora del aviso *</label>
+                <input id="rem-fecha" type="datetime-local" required>
+                <span class="field-error" id="err-rem-fecha" role="alert"></span>
+              </div>
+              <div class="form-field form-field-full">
+                <label for="rem-req">Requisito previo o nota</label>
+                <input id="rem-req" type="text" placeholder="Ej. Llevar DNI original, carné de seguro y venir en ayunas">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar recordatorio</button>
+          </form>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           PANTALLA 2: PACIENTES CON LIMITACIONES FÍSICAS
+      ================================================================= -->
+      <section id="view-accesibilidad" class="view-section" aria-labelledby="titulo-accesibilidad" hidden>
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-badge">Diseño inclusivo · Voz y control visual</span>
+            <h1 id="titulo-accesibilidad">Atención accesible adaptada a ti</h1>
+            <p class="hero-subtitle">Ajusta el tamaño de letra y contraste en tiempo real, reserva con botones amplios o mediante voz guiada y encuentra sedes sin barreras.</p>
+            <form id="form-search-accesible" class="capsule-search" role="search" aria-label="Buscar centros médicos accesibles">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+              </span>
+              <label for="search-accesible" class="sr-only">Buscar sede accesible o facilidad</label>
+              <input id="search-accesible" type="search" placeholder="Ej. Rampa, ascensor, Policlínico Central, Braille..." autocomplete="off">
+              <button type="submit" class="search-action-btn" aria-label="Buscar sede accesible">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Barra persistente de accesibilidad visual -->
+        <section class="panel-card a11y-toolbar-card" id="barra-accesibilidad" aria-labelledby="titulo-barra-a11y">
+          <div class="panel-header compact">
+            <h2 id="titulo-barra-a11y">Panel de accesibilidad visual en tiempo real</h2>
+            <span id="font-scale-display" class="accent-chip">Texto: 100%</span>
+          </div>
+          <div class="a11y-controls-grid" role="group" aria-label="Controles de personalización visual">
+            <button type="button" id="btn-font-dec" class="btn btn-large-control">A- Reducir texto</button>
+            <button type="button" id="btn-font-inc" class="btn btn-large-control">A+ Aumentar texto</button>
+            <button type="button" id="btn-toggle-contrast" class="btn btn-large-control" aria-pressed="false">Alto contraste</button>
+            <button type="button" id="btn-toggle-legibility" class="btn btn-large-control" aria-pressed="false">Mayor espaciado y lectura fácil</button>
+            <button type="button" id="btn-toggle-focus" class="btn btn-large-control" aria-pressed="false">Reforzar foco visible</button>
+            <button type="button" id="btn-a11y-reset" class="btn btn-secondary btn-large-control">Restablecer valores</button>
+          </div>
+        </section>
+
+        <!-- Sistema dual de reservas -->
+        <section class="panel-card" aria-labelledby="titulo-dual">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-dual">Sistema dual de reservas accesibles</h2>
+              <p class="muted-text">Elige el método que te resulte más cómodo: botones amplios simplificados o dictado por voz asistido por IA.</p>
+            </div>
+          </div>
+
+          <div class="mode-switcher" role="tablist" aria-label="Modo de reserva accesible">
+            <button type="button" class="mode-btn is-active" id="tab-modo-manual" role="tab" aria-selected="true" aria-controls="panel-modo-manual">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                <path d="M8 10h8M8 14h5"/>
+              </svg>
+              <span>Modo manual simplificado</span>
+            </button>
+            <button type="button" class="mode-btn" id="tab-modo-voz" role="tab" aria-selected="false" aria-controls="panel-modo-voz">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3"/>
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
+              </svg>
+              <span>Reserva asistida por voz con IA</span>
+            </button>
+          </div>
+
+          <!-- Panel Modo Manual Simplificado -->
+          <div id="panel-modo-manual" class="dual-pane" role="tabpanel" aria-labelledby="tab-modo-manual">
+            <form id="form-manual-accesible" novalidate>
+              <div class="big-step-group">
+                <span class="big-step-title">1. Toca la especialidad que necesitas *</span>
+                <div id="manual-especialidad-btns" class="big-choice-grid" role="group" aria-label="Especialidades simplificadas">
+                  <button type="button" class="big-choice-btn" data-val="Fisioterapia y Rehabilitación">Fisioterapia y Rehabilitación</button>
+                  <button type="button" class="big-choice-btn" data-val="Oftalmología">Oftalmología (Baja visión)</button>
+                  <button type="button" class="big-choice-btn" data-val="Medicina General">Medicina General Preferencial</button>
+                  <button type="button" class="big-choice-btn" data-val="Traumatología">Traumatología y Movilidad</button>
+                </div>
+                <input type="hidden" id="manual-especialidad" value="">
+                <span class="field-error" id="err-manual-especialidad" role="alert"></span>
+              </div>
+
+              <div class="big-step-group">
+                <span class="big-step-title">2. Elige sede con acceso sin barreras y turno *</span>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="manual-sede">Sede accesible *</label>
+                    <select id="manual-sede" class="input-large" required>
+                      <option value="">-- Selecciona una sede accesible --</option>
+                      <option value="Policlínico Municipal Central">Policlínico Municipal Central (Rampa + Ascensor + Braille)</option>
+                      <option value="Centro Comunitario San Martín">Centro Comunitario San Martín (Rampa + Atención prioritaria)</option>
+                      <option value="Clínica Vecinal Norte">Clínica Vecinal Norte (Rampa + Ascensor + Estacionamiento)</option>
+                    </select>
+                    <span class="field-error" id="err-manual-sede" role="alert"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="manual-turno">Turno preferido *</label>
+                    <select id="manual-turno" class="input-large" required>
+                      <option value="">-- Selecciona horario --</option>
+                      <option value="09:00">Mañana · 09:00 (Prioritario)</option>
+                      <option value="11:00">Media mañana · 11:00</option>
+                      <option value="15:00">Tarde · 15:00</option>
+                    </select>
+                    <span class="field-error" id="err-manual-turno" role="alert"></span>
+                  </div>
+                </div>
+              </div>
+
+              <label class="checkbox-row large-check">
+                <input type="checkbox" id="manual-silla-ruedas" checked>
+                <span>Solicitar apoyo de personal en puerta y atención preferencial en primer piso</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary btn-xl">Confirmar reserva accesible</button>
+            </form>
+          </div>
+
+          <!-- Panel Modo Voz con IA -->
+          <div id="panel-modo-voz" class="dual-pane" role="tabpanel" aria-labelledby="tab-modo-voz" hidden>
+            <div class="voice-stage">
+              <button type="button" id="btn-voice-mic" class="mic-hero-btn" aria-pressed="false">
+                <span class="mic-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
+                  </svg>
+                </span>
+                <span class="mic-text">
+                  <strong id="mic-btn-title">Pulsa para hablar con SaludGuía IA</strong>
+                  <small id="mic-btn-sub">Usa tu micrófono o prueba un comando simulado debajo (funciona sin internet)</small>
+                </span>
+              </button>
+
+              <div class="voice-samples">
+                <span class="field-label">Comandos de voz simulados de 1 clic:</span>
+                <div class="sample-chips">
+                  <button type="button" class="sample-chip" data-voice="Quiero una cita de fisioterapia con rampa y ascensor mañana a las 10">
+                    “Cita de fisioterapia con rampa mañana a las 10”
+                  </button>
+                  <button type="button" class="sample-chip" data-voice="Necesito oftalmología en sede con señalización Braille y atención prioritaria en la tarde">
+                    “Oftalmología con Braille y atención prioritaria”
+                  </button>
+                  <button type="button" class="sample-chip" data-voice="Reservar medicina general con estacionamiento accesible a las 9 de la mañana">
+                    “Medicina general con estacionamiento accesible”
+                  </button>
+                </div>
+              </div>
+
+              <div class="voice-transcript-box" aria-live="polite">
+                <span class="field-label">Transcripción e interpretación de tu solicitud:</span>
+                <p id="voice-transcript-text" class="transcript-placeholder">Aún no se ha registrado un comando de voz. Pulsa el micrófono o selecciona una frase de ejemplo.</p>
+                <div id="voice-parsed-card" class="voice-parsed-card" hidden>
+                  <ul id="voice-parsed-list" class="parsed-list"></ul>
+                  <p class="ai-mini-warning">Por seguridad, la reserva por voz requiere tu confirmación manual antes de registrarse.</p>
+                  <div class="wizard-actions">
+                    <button type="button" id="btn-voice-confirm" class="btn btn-primary btn-large-control">Confirmar cita detectada</button>
+                    <button type="button" id="btn-voice-clear" class="btn btn-secondary btn-large-control">Corregir / Limpiar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filtros de infraestructura accesible -->
+        <div class="section-toolbar">
+          <h2 class="section-heading">Centros municipales con infraestructura accesible</h2>
+          <div id="infra-filters" class="pill-group" role="group" aria-label="Filtrar centros por infraestructura accesible">
+            <button type="button" class="filter-pill is-active" data-infra="todas" aria-pressed="true">Todas las sedes</button>
+            <button type="button" class="filter-pill" data-infra="rampa" aria-pressed="false">Rampa</button>
+            <button type="button" class="filter-pill" data-infra="ascensor" aria-pressed="false">Ascensor</button>
+            <button type="button" class="filter-pill" data-infra="prioritaria" aria-pressed="false">Atención prioritaria</button>
+            <button type="button" class="filter-pill" data-infra="braille" aria-pressed="false">Braille / Audio</button>
+            <button type="button" class="filter-pill" data-infra="estacionamiento" aria-pressed="false">Estacionamiento</button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de centros accesibles -->
+        <div id="centers-grid" class="cards-grid" aria-live="polite"></div>
+
+        <!-- Tabla comparativa de sedes -->
+        <section class="panel-card" aria-labelledby="titulo-tabla-sedes">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-tabla-sedes">Tabla comparativa de facilidades por sede municipal</h2>
+              <p class="muted-text">Compara rápidamente accesos físicos, soporte sensorial y tiempos de espera preferencial.</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Sede municipal</th>
+                  <th scope="col">Rampa certificada</th>
+                  <th scope="col">Ascensor amplio</th>
+                  <th scope="col">Atención prioritaria</th>
+                  <th scope="col">Guía Braille / Audio</th>
+                  <th scope="col">Estacionamiento</th>
+                  <th scope="col">Espera prom.</th>
+                </tr>
+              </thead>
+              <tbody id="centers-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           PANTALLA 3: PERSONAS ACOMPAÑANTES O FAMILIARES
+      ================================================================= -->
+      <section id="view-familia" class="view-section" aria-labelledby="titulo-familia" hidden>
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-badge">Gestión familiar · Documentos y turnos</span>
+            <h1 id="titulo-familia">Cuidado y coordinación médica en familia</h1>
+            <p class="hero-subtitle">Organiza citas de tus seres queridos por color, guarda DNI y recetas en un solo lugar y agenda turnos en representación de cada integrante.</p>
+            <form id="form-search-familia" class="capsule-search" role="search" aria-label="Buscar citas y documentos familiares">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+              </span>
+              <label for="search-familia" class="sr-only">Buscar familiar, documento o especialidad</label>
+              <input id="search-familia" type="search" placeholder="Ej. Abuela Rosa, DNI, receta, cardiología, Mateo..." autocomplete="off">
+              <button type="submit" class="search-action-btn" aria-label="Buscar registros familiares">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Indicador de citas y documentos pendientes con barra de progreso -->
+        <section class="panel-card progress-overview-card" aria-labelledby="titulo-progreso-familiar">
+          <div class="panel-header compact">
+            <div>
+              <h2 id="titulo-progreso-familiar">Preparación de citas y documentos familiares</h2>
+              <p id="family-progress-subtitle" class="muted-text">Calculando estado de preparación...</p>
+            </div>
+            <span id="family-progress-pct" class="accent-chip">0% listo</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="family-progressbar">
+            <div class="progress-fill" id="family-progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="mini-metrics-row">
+            <span><strong id="fam-pending-citas">0</strong> citas próximas</span>
+            <span><strong id="fam-ready-docs">0</strong> documentos listos</span>
+            <span><strong id="fam-pending-docs">0</strong> documentos por revisar</span>
+          </div>
+        </section>
+
+        <!-- Filtro de integrantes y leyenda de colores -->
+        <div class="section-toolbar">
+          <h2 class="section-heading">Calendario familiar compartido</h2>
+          <div id="family-member-filters" class="pill-group" role="group" aria-label="Filtrar por integrante de la familia">
+            <button type="button" class="filter-pill is-active" data-member="todos" aria-pressed="true">Toda la familia</button>
+            <button type="button" class="filter-pill member-pill" data-member="Elena" aria-pressed="false">
+              <span class="member-dot" style="background:#2B72B5;" aria-hidden="true"></span>Elena
+            </button>
+            <button type="button" class="filter-pill member-pill" data-member="Carlos" aria-pressed="false">
+              <span class="member-dot" style="background:#0F8B74;" aria-hidden="true"></span>Carlos
+            </button>
+            <button type="button" class="filter-pill member-pill" data-member="Abuela Rosa" aria-pressed="false">
+              <span class="member-dot" style="background:#B85D19;" aria-hidden="true"></span>Abuela Rosa
+            </button>
+            <button type="button" class="filter-pill member-pill" data-member="Mateo" aria-pressed="false">
+              <span class="member-dot" style="background:#7C4DFF;" aria-hidden="true"></span>Mateo
+            </button>
+          </div>
+        </div>
+
+        <!-- Calendario visual interactivo -->
+        <section class="panel-card" aria-label="Calendario mensual familiar">
+          <div class="calendar-header">
+            <button type="button" id="btn-cal-prev" class="btn btn-secondary btn-sm" aria-label="Mes anterior">◀ Anterior</button>
+            <h3 id="calendar-month-label">Diciembre 2026</h3>
+            <button type="button" id="btn-cal-next" class="btn btn-secondary btn-sm" aria-label="Mes siguiente">Siguiente ▶</button>
+          </div>
+          <div class="calendar-legend" aria-label="Leyenda de colores por familiar">
+            <span><i class="member-dot" style="background:#2B72B5;"></i> Elena (Titular)</span>
+            <span><i class="member-dot" style="background:#0F8B74;"></i> Carlos (Esposo)</span>
+            <span><i class="member-dot" style="background:#B85D19;"></i> Abuela Rosa (Adulto mayor)</span>
+            <span><i class="member-dot" style="background:#7C4DFF;"></i> Mateo (Hijo · 7 años)</span>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div id="calendar-day-detail" class="calendar-day-detail" aria-live="polite">
+            Selecciona cualquier día con marcador de color para ver el detalle de las citas familiares.
+          </div>
+        </section>
+
+        <!-- Agendar cita a nombre de otro familiar -->
+        <section class="panel-card" id="panel-cita-familiar" aria-labelledby="titulo-cita-familiar">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-cita-familiar">Agendar nueva cita a nombre de un familiar</h2>
+              <p class="muted-text">Selecciona al integrante representado para coordinar su atención y añadirla al calendario compartido.</p>
+            </div>
+            <button type="button" id="btn-toggle-fam-booking" class="btn btn-primary" aria-expanded="true" aria-controls="form-family-booking">Ocultar formulario</button>
+          </div>
+
+          <form id="form-family-booking" class="sub-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="fam-paciente">Familiar representado *</label>
+                <select id="fam-paciente" required>
+                  <option value="">-- Selecciona un integrante --</option>
+                  <option value="Abuela Rosa">Abuela Rosa (Adulto mayor · Atención preferencial)</option>
+                  <option value="Mateo">Mateo (Menor de edad · Pediatría)</option>
+                  <option value="Carlos">Carlos (Familiar adulto)</option>
+                  <option value="Elena">Elena (Titular de cuenta)</option>
+                </select>
+                <span class="field-error" id="err-fam-paciente" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="fam-especialidad">Especialidad médica *</label>
+                <select id="fam-especialidad" required>
+                  <option value="">-- Selecciona especialidad --</option>
+                  <option value="Geriatría">Geriatría</option>
+                  <option value="Pediatría">Pediatría</option>
+                  <option value="Cardiología Preventiva">Cardiología Preventiva</option>
+                  <option value="Medicina General">Medicina General</option>
+                  <option value="Odontología">Odontología</option>
+                  <option value="Oftalmología">Oftalmología</option>
+                </select>
+                <span class="field-error" id="err-fam-especialidad" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="fam-sede">Sede municipal *</label>
+                <select id="fam-sede" required>
+                  <option value="">-- Selecciona sede --</option>
+                  <option value="Policlínico Municipal Central">Policlínico Municipal Central</option>
+                  <option value="Centro Comunitario San Martín">Centro Comunitario San Martín</option>
+                  <option value="Posta Integral Miraflores Sur">Posta Integral Miraflores Sur</option>
+                  <option value="Clínica Vecinal Norte">Clínica Vecinal Norte</option>
+                </select>
+                <span class="field-error" id="err-fam-sede" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="fam-fecha">Fecha *</label>
+                <input id="fam-fecha" type="date" required>
+                <span class="field-error" id="err-fam-fecha" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="fam-hora">Hora *</label>
+                <input id="fam-hora" type="time" value="10:00" required>
+                <span class="field-error" id="err-fam-hora" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="fam-notas">Nota para acompañante</label>
+                <input id="fam-notas" type="text" placeholder="Ej. Llevar receta anterior y lentes">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Confirmar cita familiar</button>
+          </form>
+        </section>
+
+        <!-- Bóveda digital de documentos -->
+        <section class="panel-card" id="panel-boveda" aria-labelledby="titulo-boveda">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-boveda">Bóveda digital de documentos importantes</h2>
+              <p class="muted-text">Acceso rápido a DNI, carnés de seguro, recetas y órdenes médicas de toda la familia.</p>
+            </div>
+            <button type="button" id="btn-toggle-doc-form" class="btn btn-primary" aria-expanded="false" aria-controls="form-new-doc">+ Agregar documento</button>
+          </div>
+
+          <form id="form-new-doc" class="sub-form" hidden novalidate>
+            <h3>Registrar nuevo documento en la bóveda</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="doc-tipo">Tipo de documento *</label>
+                <select id="doc-tipo" required>
+                  <option value="">-- Selecciona tipo --</option>
+                  <option value="DNI">DNI / Documento de identidad</option>
+                  <option value="Carné de seguro">Carné de seguro municipal / SIS</option>
+                  <option value="Receta médica">Receta médica</option>
+                  <option value="Orden de examen">Orden de laboratorio / examen</option>
+                </select>
+                <span class="field-error" id="err-doc-tipo" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="doc-familiar">Integrante *</label>
+                <select id="doc-familiar" required>
+                  <option value="">-- Selecciona familiar --</option>
+                  <option value="Elena">Elena</option>
+                  <option value="Carlos">Carlos</option>
+                  <option value="Abuela Rosa">Abuela Rosa</option>
+                  <option value="Mateo">Mateo</option>
+                </select>
+                <span class="field-error" id="err-doc-familiar" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="doc-titulo">Nombre o referencia *</label>
+                <input id="doc-titulo" type="text" placeholder="Ej. Receta de presión arterial - Diciembre" required>
+                <span class="field-error" id="err-doc-titulo" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label for="doc-codigo">Código / Vigencia *</label>
+                <input id="doc-codigo" type="text" placeholder="Ej. Vigente hasta 06/2027" required>
+                <span class="field-error" id="err-doc-codigo" role="alert"></span>
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="submit" class="btn btn-primary">Guardar en bóveda</button>
+              <button type="button" id="btn-cancel-doc" class="btn btn-secondary">Cancelar</button>
+            </div>
+          </form>
+
+          <div id="documents-grid" class="docs-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- Historial de citas familiares -->
+        <section class="panel-card" id="panel-historial" aria-labelledby="titulo-historial">
+          <div class="panel-header">
+            <div>
+              <h2 id="titulo-historial">Historial y próximas citas familiares</h2>
+              <p class="muted-text">Controla qué citas están pendientes, completadas o requieren llevar documentación.</p>
+            </div>
+          </div>
+          <div id="family-history-list" class="history-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- Tarjeta de Resumen rápido (antes del pie de página) -->
+      <section id="resumen-rapido" class="quick-summary-card" aria-labelledby="titulo-resumen-rapido">
+        <div class="quick-summary-header">
+          <div>
+            <h2 id="titulo-resumen-rapido">Resumen rápido de tu cuenta comunitaria</h2>
+            <p class="muted-text">Métricas actualizadas en vivo con acceso directo a tus gestiones.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump-view="accesibilidad" data-jump-target="barra-accesibilidad">Ajustes visuales</button>
+        </div>
+        <div class="summary-metrics-grid">
+          <article class="metric-tile">
+            <span class="metric-number" id="summary-citas-count">0</span>
+            <span class="metric-label">Citas agendadas</span>
+            <button type="button" class="btn btn-outline-accent btn-sm" data-jump-view="familia" data-jump-target="panel-historial">Ver citas</button>
+          </article>
+          <article class="metric-tile">
+            <span class="metric-number" id="summary-avisos-count">0</span>
+            <span class="metric-label">Recordatorios activos</span>
+            <button type="button" class="btn btn-outline-accent btn-sm" data-jump-view="nuevos" data-jump-target="panel-recordatorios">Gestionar avisos</button>
+          </article>
+          <article class="metric-tile">
+            <span class="metric-number" id="summary-docs-count">0</span>
+            <span class="metric-label">Documentos guardados</span>
+            <button type="button" class="btn btn-outline-accent btn-sm" data-jump-view="familia" data-jump-target="panel-boveda">Abrir bóveda</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         ASISTENTE DE INTELIGENCIA ARTIFICIAL: SALUDGUÍA IA
+    ================================================================= -->
+    <aside id="saludguia-aside" class="ai-sidebar" aria-labelledby="titulo-ai">
+      <div class="ai-header">
+        <div class="ai-title-row">
+          <span class="ai-avatar" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="14" cy="14" r="13" fill="#20B89A"/>
+              <path d="M14 6.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6L14 6.5z" fill="#062A23"/>
+            </svg>
+          </span>
+          <div>
+            <h2 id="titulo-ai">SaludGuía IA</h2>
+            <small id="ai-context-label">Contexto: Primera cita</small>
+          </div>
+        </div>
+        <button type="button" id="btn-ai-dynamic" class="btn btn-accent-dark btn-sm" title="Generar recomendación según tu pantalla actual">Sugerencia IA</button>
+      </div>
+
+      <!-- Aviso ético y de control humano obligatorio -->
+      <div class="ai-disclaimer" role="note">
+        <strong>Aviso importante:</strong> SaludGuía IA solo orienta, explica términos médicos y sugiere pasos. <strong>Nunca emite diagnósticos médicos</strong> ni confirma reservas sin tu aprobación manual.
+      </div>
+
+      <!-- Panel de preferencias editables -->
+      <details class="ai-prefs" open>
+        <summary>Preferencias de asistencia</summary>
+        <div class="ai-prefs-body">
+          <div class="pref-row">
+            <label for="ai-pref-level">Nivel de explicación</label>
+            <select id="ai-pref-level">
+              <option value="muy-sencillo" selected>Muy sencillo (sin tecnicismos)</option>
+              <option value="cotidiano">Cotidiano con ejemplos</option>
+              <option value="detallado">Detallado paso a paso</option>
+            </select>
+          </div>
+          <div class="pref-row">
+            <label for="ai-pref-member">Familiar seleccionado</label>
+            <select id="ai-pref-member">
+              <option value="Para mí">Para mí (Elena)</option>
+              <option value="Abuela Rosa">Abuela Rosa (Adulto mayor)</option>
+              <option value="Mateo">Mateo (Niño · 7 años)</option>
+              <option value="Carlos">Carlos (Adulto)</option>
+            </select>
+          </div>
+          <label class="checkbox-row compact-check">
+            <input type="checkbox" id="ai-pref-voice" checked>
+            <span>Activar guía por voz y respuestas habladas</span>
+          </label>
+        </div>
+      </details>
+
+      <!-- Consultas rápidas de 1 clic -->
+      <div class="ai-quick-prompts" role="group" aria-label="Consultas rápidas de un clic">
+        <button type="button" class="quick-chip" data-prompt="¿Qué es triaje?">¿Qué es triaje?</button>
+        <button type="button" class="quick-chip" data-prompt="Ayúdame a reservar por voz">Ayúdame a reservar por voz</button>
+        <button type="button" class="quick-chip" data-prompt="¿Qué documentos necesita un adulto mayor?">¿Qué documentos necesita un adulto mayor?</button>
+        <button type="button" class="quick-chip" data-prompt="¿Qué es una interconsulta?">¿Qué es una interconsulta?</button>
+      </div>
+
+      <!-- Hilo de mensajes y recomendaciones con control del usuario -->
+      <div id="ai-messages" class="ai-messages" role="log" aria-live="polite" aria-label="Conversación con SaludGuía IA"></div>
+
+      <!-- Entrada de texto y voz simulada -->
+      <form id="ai-chat-form" class="ai-input-bar" novalidate>
+        <label for="ai-input" class="sr-only">Escribe una duda o término médico para SaludGuía IA</label>
+        <input id="ai-input" type="text" placeholder="Pregunta un término o pide guía..." autocomplete="off">
+        <button type="button" id="btn-ai-voice-input" class="icon-btn" aria-label="Dictar pregunta por voz simulada" title="Entrada por voz simulada">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>
+          </svg>
+        </button>
+        <button type="submit" class="icon-btn icon-btn-accent" aria-label="Enviar consulta a SaludGuía IA" title="Enviar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Pie de página institucional -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div>
+        <h3>Red Municipal de Salud Comunitaria</h3>
+        <p>Plataforma ciudadana inclusiva diseñada bajo principios de Interacción Humano-Computador (HCI) y accesibilidad WCAG AA.</p>
+      </div>
+      <div>
+        <h4>Accesos rápidos</h4>
+        <ul class="footer-links">
+          <li><button type="button" class="link-btn" data-jump-view="nuevos">Primera cita guiada</button></li>
+          <li><button type="button" class="link-btn" data-jump-view="accesibilidad">Accesibilidad y voz</button></li>
+          <li><button type="button" class="link-btn" data-jump-view="familia">Calendario y bóveda familiar</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Línea de orientación municipal</h4>
+        <p>Atención telefónica gratuita: <strong>0800-14-725</strong></p>
+        <p>Horario comunitario: Lunes a sábado, 07:30 – 19:00</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barra de navegación inferior fija para móvil (<= 768px) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil rápida">
+    <button type="button" class="mobile-nav-item is-active" data-view="nuevos" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 8v8M8 12h8"/>
+      </svg>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-view="accesibilidad" aria-current="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="5" r="2"/>
+        <path d="M5 9h14M12 9v11M9 20l3-6 3 6"/>
+      </svg>
+      <span>Accesible</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-view="familia" aria-current="false">
+      <span class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="9" cy="8" r="3"/>
+          <circle cx="16.5" cy="9.5" r="2.5"/>
+          <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 19c0-2 1.5-3.5 3.5-3.5s3 1.5 3 3.5"/>
+        </svg>
+        <span id="mobile-nav-badge" class="mobile-badge" aria-label="Citas y pendientes">0</span>
+      </span>
+      <span>Familia</span>
+    </button>
+    <button type="button" class="mobile-nav-item" id="btn-mobile-ai">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5-5.5-2L10 8.5 12 3z"/>
+      </svg>
+      <span>SaludGuía</span>
+    </button>
+  </nav>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =================================================================
+         UTILIDADES SEGURAS Y GENERADOR DE ILUSTRACIONES SVG DATA-URI
+      ================================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function svgToDataUri(svgContent) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgContent.trim());
+      }
+
+      const ILLUSTRATIONS = {
+        general: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E6F3FC"/>
+                <stop offset="100%" stop-color="#CBE6F9"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4DA3E8"/>
+                <stop offset="100%" stop-color="#2B72B5"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#g1)"/>
+            <circle cx="330" cy="40" r="65" fill="#4DA3E8" opacity="0.16"/>
+            <circle cx="65" cy="175" r="55" fill="#20B89A" opacity="0.18"/>
+            <rect x="125" y="34" width="150" height="132" rx="18" fill="#FFFFFF"/>
+            <rect x="186" y="58" width="28" height="84" rx="8" fill="url(#g2)"/>
+            <rect x="158" y="86" width="84" height="28" rx="8" fill="url(#g2)"/>
+            <circle cx="268" cy="144" r="20" fill="#20B89A"/>
+            <path d="M260 144l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `),
+        pediatria: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E8F9F5"/>
+                <stop offset="100%" stop-color="#D3ECF9"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#p1)"/>
+            <circle cx="95" cy="55" r="45" fill="#20B89A" opacity="0.18"/>
+            <circle cx="315" cy="150" r="60" fill="#4DA3E8" opacity="0.2"/>
+            <circle cx="170" cy="86" r="24" fill="#2B72B5"/>
+            <path d="M132 162c0-25 18-42 38-42s38 17 38 42" fill="#4DA3E8"/>
+            <circle cx="242" cy="104" r="18" fill="#20B89A"/>
+            <path d="M214 162c0-18 13-30 28-30s28 12 28 30" fill="#20B89A" opacity="0.85"/>
+            <path d="M204 54c-4-7-14-7-18 0-4-7-14-7-18 0-4 8 4 17 18 25 14-8 22-17 18-25z" fill="#20B89A"/>
+          </svg>
+        `),
+        preventiva: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="pr1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E4F1FC"/>
+                <stop offset="100%" stop-color="#D7F4EE"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#pr1)"/>
+            <path d="M200 28l72 28v48c0 42-30 68-72 78-42-10-72-36-72-78V56l72-28z" fill="#2B72B5"/>
+            <path d="M200 44l56 22v36c0 32-22 52-56 60-34-8-56-28-56-60V66l56-22z" fill="#4DA3E8"/>
+            <polyline points="154,104 178,104 190,82 206,124 218,96 246,96" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="315" cy="54" r="18" fill="#20B89A"/>
+          </svg>
+        `),
+        odontologia: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="od1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EAF5FE"/>
+                <stop offset="100%" stop-color="#CFE7FA"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#od1)"/>
+            <circle cx="200" cy="100" r="70" fill="#FFFFFF" opacity="0.8"/>
+            <path d="M168 62c-16 0-26 14-24 32 2 22 10 56 22 56 8 0 12-18 18-18h32c6 0 10 18 18 18 12 0 20-34 22-56 2-18-8-32-24-32-12 0-20 6-32 6s-20-6-32-6z" fill="#4DA3E8"/>
+            <path d="M254 50l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#20B89A"/>
+            <path d="M132 126l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#2B72B5"/>
+          </svg>
+        `),
+        laboratorio: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="lb1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E7F6F5"/>
+                <stop offset="100%" stop-color="#D7EAFB"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#lb1)"/>
+            <rect x="112" y="34" width="176" height="132" rx="16" fill="#FFFFFF"/>
+            <rect x="150" y="54" width="22" height="90" rx="11" fill="#E3F2FD" stroke="#2B72B5" stroke-width="4"/>
+            <rect x="154" y="96" width="14" height="44" rx="7" fill="#20B89A"/>
+            <rect x="190" y="54" width="22" height="90" rx="11" fill="#E3F2FD" stroke="#2B72B5" stroke-width="4"/>
+            <rect x="194" y="82" width="14" height="58" rx="7" fill="#4DA3E8"/>
+            <rect x="230" y="70" width="38" height="10" rx="5" fill="#2B72B5"/>
+            <rect x="230" y="92" width="28" height="10" rx="5" fill="#4DA3E8"/>
+            <rect x="230" y="114" width="34" height="10" rx="5" fill="#20B89A"/>
+          </svg>
+        `),
+        sedeCentral: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="sc1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E3F1FD"/>
+                <stop offset="100%" stop-color="#C8E5F8"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#sc1)"/>
+            <rect x="96" y="42" width="208" height="122" rx="14" fill="#FFFFFF"/>
+            <rect x="96" y="42" width="208" height="30" rx="14" fill="#2B72B5"/>
+            <rect x="188" y="86" width="24" height="78" rx="6" fill="#4DA3E8"/>
+            <rect x="122" y="90" width="42" height="28" rx="6" fill="#D8ECFA"/>
+            <rect x="236" y="90" width="42" height="28" rx="6" fill="#D8ECFA"/>
+            <polygon points="72,164 166,164 166,144" fill="#20B89A"/>
+            <rect x="60" y="164" width="280" height="10" rx="5" fill="#2B72B5"/>
+          </svg>
+        `),
+        sedeSanMartin: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="sm1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E8F9F4"/>
+                <stop offset="100%" stop-color="#D2ECFB"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#sm1)"/>
+            <rect x="110" y="54" width="180" height="110" rx="14" fill="#FFFFFF"/>
+            <rect x="150" y="34" width="100" height="32" rx="10" fill="#4DA3E8"/>
+            <path d="M196 42h8v6h6v8h-6v6h-8v-6h-6v-8h6v-6z" fill="#FFFFFF"/>
+            <rect x="132" y="88" width="40" height="40" rx="8" fill="#E3F2FD"/>
+            <rect x="228" y="88" width="40" height="40" rx="8" fill="#E3F2FD"/>
+            <rect x="184" y="102" width="32" height="62" rx="6" fill="#20B89A"/>
+            <polygon points="292,164 344,164 292,138" fill="#2B72B5"/>
+          </svg>
+        `),
+        sedeNorte: svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <defs>
+              <linearGradient id="sn1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E4EFFA"/>
+                <stop offset="100%" stop-color="#D5F4EC"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="200" fill="url(#sn1)"/>
+            <rect x="86" y="46" width="150" height="118" rx="12" fill="#FFFFFF"/>
+            <rect x="242" y="76" width="76" height="88" rx="12" fill="#2B72B5"/>
+            <text x="280" y="130" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="bold" fill="#FFFFFF">P</text>
+            <rect x="112" y="70" width="36" height="24" rx="5" fill="#4DA3E8"/>
+            <rect x="172" y="70" width="36" height="24" rx="5" fill="#4DA3E8"/>
+            <rect x="142" y="114" width="38" height="50" rx="6" fill="#20B89A"/>
+          </svg>
+        `)
+      };
+
+      /* =================================================================
+         DATOS INICIALES Y ESTADO GLOBAL DE LA APLICACIÓN
+      ================================================================= */
+      const FAMILY_COLORS = {
+        'Elena': '#2B72B5',
+        'Carlos': '#0F8B74',
+        'Abuela Rosa': '#B85D19',
+        'Mateo': '#7C4DFF'
+      };
+
+      const MEDICAL_GLOSSARY = {
+        'Triaje': {
+          'muy-sencillo': 'Es una evaluación rápida al llegar (toman tu presión, temperatura y síntomas) para saber qué tan pronto necesitas pasar con el médico.',
+          'cotidiano': 'Triaje significa clasificar tu atención al inicio de la visita: una enfermera mide signos vitales y prioriza casos urgentes.',
+          'detallado': 'Proceso inicial de valoración clínica (presión arterial, pulso, temperatura y motivo de consulta) que organiza el orden de atención según prioridad médica.'
+        },
+        'Anamnesis': {
+          'muy-sencillo': 'Son las preguntas iniciales que te hace el doctor sobre cómo te sientes, tus alergias y las medicinas que tomas.',
+          'cotidiano': 'Es la conversación breve donde cuentas tus síntomas, antecedentes y medicamentos para que el médico entienda tu caso.',
+          'detallado': 'Recopilación estructurada de antecedentes personales, familiares, alergias y evolución de síntomas antes del examen físico.'
+        },
+        'Tamizaje': {
+          'muy-sencillo': 'Es un chequeo rápido para detectar a tiempo problemas como presión alta o azúcar elevada, incluso si hoy te sientes bien.',
+          'cotidiano': 'Son pruebas preventivas sencillas para encontrar riesgos de salud antes de que aparezcan molestias.',
+          'detallado': 'Evaluación preventiva sistemática dirigida a población aparentemente sana para identificar factores de riesgo de forma temprana.'
+        },
+        'Profilaxis': {
+          'muy-sencillo': 'Es una limpieza dental profunda que quita el sarro y ayuda a prevenir caries y dolor de encías.',
+          'cotidiano': 'Limpieza profesional de dientes realizada por el odontólogo para mantener encías sanas.',
+          'detallado': 'Procedimiento odontológico preventivo que elimina placa bacteriana, cálculo dental y manchas superficiales.'
+        },
+        'Perfil lipídico': {
+          'muy-sencillo': 'Es un análisis de sangre sencillo para revisar tus niveles de colesterol y grasas (triglicéridos). Suele requerir ayuno.',
+          'cotidiano': 'Examen de sangre que mide colesterol bueno, colesterol malo y triglicéridos para cuidar tu corazón.',
+          'detallado': 'Panel bioquímico en sangre (colesterol total, HDL, LDL y triglicéridos) que requiere normalmente entre 8 y 12 horas de ayuno previo.'
+        },
+        'Interconsulta': {
+          'muy-sencillo': 'Es cuando tu médico general te da un pase para que te revise otro doctor especialista (por ejemplo, del corazón o la vista).',
+          'cotidiano': 'Derivación oficial de un médico a un especialista para evaluar un tema específico con mayor precisión.',
+          'detallado': 'Solicitud formal emitida por el médico tratante para obtener valoración diagnóstica o terapéutica de otra especialidad clínica.'
+        }
+      };
+
+      const SERVICES_DATA = [
+        {
+          id: 'srv-1',
+          name: 'Medicina General',
+          category: 'Medicina General',
+          badge: 'Ideal primera vez',
+          keyStat: 'Turnos hoy · 20 min',
+          description: 'Evaluación integral para malestares comunes, chequeo inicial y derivaciones municipales.',
+          terms: ['Triaje', 'Anamnesis'],
+          image: ILLUSTRATIONS.general,
+          alt: 'Ilustración de consultorio municipal de Medicina General'
+        },
+        {
+          id: 'srv-2',
+          name: 'Pediatría Comunitaria',
+          category: 'Pediatría',
+          badge: 'Niños y niñas',
+          keyStat: 'Control de crecimiento',
+          description: 'Seguimiento infantil, calendario de vacunación y orientación clara para madres, padres y tutores.',
+          terms: ['Anamnesis', 'Interconsulta'],
+          image: ILLUSTRATIONS.pediatria,
+          alt: 'Ilustración de atención pediátrica familiar'
+        },
+        {
+          id: 'srv-3',
+          name: 'Medicina Preventiva',
+          category: 'Preventiva',
+          badge: 'Sin costo municipal',
+          keyStat: 'Detección temprana',
+          description: 'Control de presión arterial, glucosa y orientación de hábitos saludables sin necesidad de síntomas.',
+          terms: ['Tamizaje', 'Triaje'],
+          image: ILLUSTRATIONS.preventiva,
+          alt: 'Ilustración de escudo preventivo de salud'
+        },
+        {
+          id: 'srv-4',
+          name: 'Odontología Comunitaria',
+          category: 'Odontología',
+          badge: 'Cuidado bucal',
+          keyStat: 'Limpieza y control',
+          description: 'Revisión dental preventiva, limpieza profesional y enseñanza de higiene bucal para toda la familia.',
+          terms: ['Profilaxis'],
+          image: ILLUSTRATIONS.odontologia,
+          alt: 'Ilustración de atención odontológica preventiva'
+        },
+        {
+          id: 'srv-5',
+          name: 'Laboratorio Clínico',
+          category: 'Laboratorio',
+          badge: 'Resultados en 24 h',
+          keyStat: 'Ayuno: 8 a 10 h',
+          description: 'Toma de muestras básicas de sangre y orina con instrucciones paso a paso antes de acudir.',
+          terms: ['Perfil lipídico', 'Interconsulta'],
+          image: ILLUSTRATIONS.laboratorio,
+          alt: 'Ilustración de tubos y análisis de laboratorio clínico'
+        }
+      ];
+
+      const CENTERS_DATA = [
+        {
+          id: 'ctr-1',
+          name: 'Policlínico Municipal Central',
+          address: 'Av. Los Álamos 240 · Planta baja y 2 pisos',
+          badge: 'Accesibilidad 100%',
+          keyStat: 'Espera prioritaria: 8 min',
+          features: ['rampa', 'ascensor', 'prioritaria', 'braille', 'estacionamiento'],
+          waitTime: '8 min',
+          image: ILLUSTRATIONS.sedeCentral,
+          alt: 'Ilustración del Policlínico Municipal Central con rampa y puerta amplia'
+        },
+        {
+          id: 'ctr-2',
+          name: 'Centro Comunitario San Martín',
+          address: 'Jr. Unión 512 · Atención en primer nivel',
+          badge: 'Primer piso sin gradas',
+          keyStat: 'Espera prioritaria: 10 min',
+          features: ['rampa', 'prioritaria', 'braille'],
+          waitTime: '10 min',
+          image: ILLUSTRATIONS.sedeSanMartin,
+          alt: 'Ilustración del Centro Comunitario San Martín de un solo nivel'
+        },
+        {
+          id: 'ctr-3',
+          name: 'Clínica Vecinal Norte',
+          address: 'Av. Progreso 890 · Ingreso vehicular directo',
+          badge: 'Ascensor + Estacionamiento',
+          keyStat: 'Espera prioritaria: 12 min',
+          features: ['rampa', 'ascensor', 'prioritaria', 'estacionamiento'],
+          waitTime: '12 min',
+          image: ILLUSTRATIONS.sedeNorte,
+          alt: 'Ilustración de la Clínica Vecinal Norte con estacionamiento accesible'
+        },
+        {
+          id: 'ctr-4',
+          name: 'Posta Integral Miraflores Sur',
+          address: 'Calle Las Flores 108 · Módulo preferencial',
+          badge: 'Módulo preferencial',
+          keyStat: 'Espera prioritaria: 15 min',
+          features: ['rampa', 'prioritaria'],
+          waitTime: '15 min',
+          image: ILLUSTRATIONS.sedeSanMartin,
+          alt: 'Ilustración de la Posta Integral Miraflores Sur'
+        }
+      ];
+
+      const FEATURE_LABELS = {
+        rampa: 'Rampa certificada',
+        ascensor: 'Ascensor amplio',
+        prioritaria: 'Atención prioritaria',
+        braille: 'Braille / Audio',
+        estacionamiento: 'Estacionamiento accesible'
+      };
+
+      const state = {
+        activeView: 'nuevos',
+        nuevosCategory: 'todas',
+        nuevosSearch: '',
+        savedServices: new Set(['srv-1']),
+        savedCenters: new Set(['ctr-1']),
+        infraFilter: 'todas',
+        accesibleSearch: '',
+        familyMemberFilter: 'todos',
+        familySearch: '',
+        calendarYear: 2026,
+        calendarMonth: 11, // Diciembre (0-indexado)
+        selectedCalendarDate: '2026-12-14',
+        wizardStep: 1,
+        a11y: {
+          fontScale: 100,
+          highContrast: false,
+          highLegibility: false,
+          focusBoost: false
+        },
+        voiceDraft: null,
+        appointments: [
+          {
+            id: 'cit-1',
+            member: 'Abuela Rosa',
+            specialty: 'Geriatría',
+            center: 'Policlínico Municipal Central',
+            date: '2026-12-14',
+            time: '09:00',
+            status: 'Próxima',
+            notes: 'Llevar DNI, carné de seguro y lista de pastillas.'
+          },
+          {
+            id: 'cit-2',
+            member: 'Mateo',
+            specialty: 'Pediatría',
+            center: 'Centro Comunitario San Martín',
+            date: '2026-12-16',
+            time: '11:30',
+            status: 'Próxima',
+            notes: 'Llevar cartilla de vacunación infantil.'
+          },
+          {
+            id: 'cit-3',
+            member: 'Elena',
+            specialty: 'Medicina Preventiva',
+            center: 'Policlínico Municipal Central',
+            date: '2026-12-19',
+            time: '08:30',
+            status: 'Próxima',
+            notes: 'Acudir en ayunas de 8 horas para tamizaje.'
+          },
+          {
+            id: 'cit-4',
+            member: 'Carlos',
+            specialty: 'Odontología',
+            center: 'Clínica Vecinal Norte',
+            date: '2026-12-05',
+            time: '15:00',
+            status: 'Realizada',
+            notes: 'Profilaxis anual completada.'
+          }
+        ],
+        reminders: [
+          {
+            id: 'rem-1',
+            title: 'Cita de Geriatría – Abuela Rosa',
+            datetime: '2026-12-13T18:00',
+            requirement: 'Preparar DNI original, receta previa y llegar 15 min antes al primer piso.',
+            active: true
+          },
+          {
+            id: 'rem-2',
+            title: 'Ayuno para tamizaje preventivo – Elena',
+            datetime: '2026-12-18T22:00',
+            requirement: 'No ingerir alimentos sólidos 8 horas antes; solo agua.',
+            active: true
+          }
+        ],
+        documents: [
+          {
+            id: 'doc-1',
+            type: 'DNI',
+            member: 'Abuela Rosa',
+            title: 'DNI Adulto Mayor – Rosa Paredes',
+            code: 'N.° 08451290 · Vigente',
+            ready: true
+          },
+          {
+            id: 'doc-2',
+            type: 'Carné de seguro',
+            member: 'Mateo',
+            title: 'Carné de Seguro Municipal Escolar',
+            code: 'Código SIS-44910 · Vigente 2027',
+            ready: true
+          },
+          {
+            id: 'doc-3',
+            type: 'Receta médica',
+            member: 'Abuela Rosa',
+            title: 'Receta control de presión arterial',
+            code: 'Emitida 18/11/2026 · Renovar en consulta',
+            ready: false
+          },
+          {
+            id: 'doc-4',
+            type: 'Orden de examen',
+            member: 'Elena',
+            title: 'Orden de Perfil Lipídico Preventivo',
+            code: 'Orden #LP-204 · Presentar en laboratorio',
+            ready: true
+          }
+        ],
+        aiPrefs: {
+          level: 'muy-sencillo',
+          member: 'Para mí',
+          voice: true
+        },
+        aiNextId: 1
+      };
+
+      /* =================================================================
+         RETROALIMENTACIÓN INMEDIATA (TOAST Y BARRA DE ESTADO)
+      ================================================================= */
+      function notify(message, type) {
+        const liveEl = document.getElementById('live-status-message');
+        if (liveEl) liveEl.textContent = message;
+
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + (type === 'error' ? 'toast-error' : 'toast-success');
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('is-leaving');
+          setTimeout(() => toast.remove(), 260);
+        }, 3600);
+      }
+
+      function speakIfEnabled(text) {
+        if (!state.aiPrefs.voice) return;
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'es-PE';
+            utter.rate = 0.98;
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            // Silencioso si el navegador bloquea síntesis automática
+          }
+        }
+      }
+
+      /* =================================================================
+         ACTUALIZACIÓN DE CONTADORES Y MÉTRICAS GLOBALES
+      ================================================================= */
+      function updateGlobalMetrics() {
+        const upcomingCitas = state.appointments.filter((c) => c.status === 'Próxima').length;
+        const activeReminders = state.reminders.filter((r) => r.active).length;
+        const totalDocs = state.documents.length;
+        const readyDocs = state.documents.filter((d) => d.ready).length;
+        const pendingDocs = totalDocs - readyDocs;
+
+        document.getElementById('header-citas-count').textContent = upcomingCitas;
+        document.getElementById('header-avisos-count').textContent = activeReminders;
+        document.getElementById('summary-citas-count').textContent = state.appointments.length;
+        document.getElementById('summary-avisos-count').textContent = activeReminders;
+        document.getElementById('summary-docs-count').textContent = totalDocs;
+        document.getElementById('reminders-active-badge').textContent = activeReminders + (activeReminders === 1 ? ' activo' : ' activos');
+
+        const mobileBadge = document.getElementById('mobile-nav-badge');
+        if (mobileBadge) {
+          const pendingTotal = upcomingCitas + pendingDocs;
+          mobileBadge.textContent = pendingTotal;
+          mobileBadge.setAttribute('aria-label', pendingTotal + ' citas y documentos pendientes');
+        }
+
+        // Progreso familiar
+        const totalItems = totalDocs + state.appointments.length;
+        const completedItems = readyDocs + state.appointments.filter((c) => c.status === 'Realizada').length;
+        const pct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 100;
+
+        document.getElementById('family-progress-pct').textContent = pct + '% preparado';
+        document.getElementById('family-progress-fill').style.width = pct + '%';
+        document.getElementById('family-progressbar').setAttribute('aria-valuenow', String(pct));
+        document.getElementById('fam-pending-citas').textContent = upcomingCitas;
+        document.getElementById('fam-ready-docs').textContent = readyDocs;
+        document.getElementById('fam-pending-docs').textContent = pendingDocs;
+        document.getElementById('family-progress-subtitle').textContent =
+          pendingDocs > 0
+            ? 'Tienes ' + pendingDocs + ' documento(s) por revisar antes de las próximas citas familiares.'
+            : '¡Excelente! Toda la documentación familiar está lista para tus citas próximas.';
+      }
+
+      /* =================================================================
+         NAVEGACIÓN ENTRE LAS 3 INTERFACES
+      ================================================================= */
+      const VIEW_NAMES = {
+        nuevos: 'Personas nuevas en el sistema médico',
+        accesibilidad: 'Pacientes con limitaciones físicas',
+        familia: 'Personas acompañantes o familiares'
+      };
+
+      const AI_CONTEXT_NAMES = {
+        nuevos: 'Contexto: Primera cita y lenguaje claro',
+        accesibilidad: 'Contexto: Accesibilidad y reserva por voz',
+        familia: 'Contexto: Coordinación y documentos familiares'
+      };
+
+      function switchView(viewKey, focusTargetId) {
+        if (!VIEW_NAMES[viewKey]) return;
+        state.activeView = viewKey;
+
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          const isMatch = sec.id === 'view-' + viewKey;
+          sec.hidden = !isMatch;
+          sec.classList.toggle('is-active', isMatch);
+        });
+
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          const active = btn.getAttribute('data-view') === viewKey;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-current', active ? 'page' : 'false');
+        });
+
+        document.getElementById('active-view-label').textContent = VIEW_NAMES[viewKey];
+        document.getElementById('ai-context-label').textContent = AI_CONTEXT_NAMES[viewKey];
+
+        if (focusTargetId) {
+          const target = document.getElementById(focusTargetId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        notify('Cambiaste a la vista: ' + VIEW_NAMES[viewKey]);
+      }
+
+      /* =================================================================
+         PANTALLA 1: SERVICIOS, TÉRMINOS INTERACTIVOS, WIZARD Y AVISOS
+      ================================================================= */
+      function renderServices() {
+        const grid = document.getElementById('services-grid');
+        const q = state.nuevosSearch.trim().toLowerCase();
+        const filtered = SERVICES_DATA.filter((srv) => {
+          const matchCat = state.nuevosCategory === 'todas' || srv.category === state.nuevosCategory;
+          if (!matchCat) return false;
+          if (!q) return true;
+          const haystack = (srv.name + ' ' + srv.description + ' ' + srv.terms.join(' ')).toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p>No encontramos especialidades o términos para "<strong>${escapeHtml(state.nuevosSearch)}</strong>".</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-nuevos-search">Mostrar todas las especialidades</button>
+            </div>
+          `;
+          document.getElementById('btn-clear-nuevos-search').addEventListener('click', () => {
+            state.nuevosSearch = '';
+            state.nuevosCategory = 'todas';
+            document.getElementById('search-nuevos').value = '';
+            setActivePill('#nuevos-filters', 'todas', 'data-category');
+            renderServices();
+            notify('Filtros de especialidades restablecidos.');
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map((srv) => {
+          const isSaved = state.savedServices.has(srv.id);
+          const termsHtml = srv.terms.map((term) => `
+            <button type="button" class="term-chip" data-term="${escapeHtml(term)}" data-srv="${srv.id}" aria-expanded="false">
+              <span>¿Qué es ${escapeHtml(term)}?</span>
+            </button>
+          `).join('');
+
+          return `
+            <article class="media-card">
+              <div class="card-media">
+                <img src="${srv.image}" alt="${escapeHtml(srv.alt)}" loading="lazy">
+                <span class="floating-badge">${escapeHtml(srv.badge)}</span>
+                <button type="button" class="floating-action-btn ${isSaved ? 'is-saved' : ''}" data-save-service="${srv.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Quitar recordatorio rápido de ' : 'Guardar recordatorio rápido de '}${escapeHtml(srv.name)}" title="Guardar / activar recordatorio rápido">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="card-meta-row">
+                  <span class="card-category">${escapeHtml(srv.category)}</span>
+                  <span class="accent-stat">${escapeHtml(srv.keyStat)}</span>
+                </div>
+                <h3>${escapeHtml(srv.name)}</h3>
+                <p>${escapeHtml(srv.description)}</p>
+                <div class="term-chips-row">${termsHtml}</div>
+                <div class="term-explain-box" id="explain-${srv.id}" hidden></div>
+                <div class="card-footer-actions">
+                  <button type="button" class="btn btn-primary btn-full" data-select-specialty="${escapeHtml(srv.name)}">Reservar esta especialidad</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function setWizardStep(step) {
+        state.wizardStep = step;
+        document.querySelectorAll('.wizard-pane').forEach((pane) => {
+          const match = Number(pane.getAttribute('data-step')) === step;
+          pane.hidden = !match;
+          pane.classList.toggle('is-active', match);
+        });
+        document.querySelectorAll('[data-step-indicator]').forEach((el) => {
+          const n = Number(el.getAttribute('data-step-indicator'));
+          el.classList.toggle('is-current', n === step);
+          el.classList.toggle('is-done', n < step);
+        });
+        const pct = step === 1 ? 33 : step === 2 ? 66 : 100;
+        document.getElementById('wizard-progress-fill').style.width = pct + '%';
+        document.getElementById('wizard-progressbar').setAttribute('aria-valuenow', String(pct));
+        document.getElementById('wizard-step-badge').textContent = 'Paso ' + step + ' de 3';
+
+        if (step === 3) {
+          const esp = document.getElementById('wiz-especialidad').value;
+          const sede = document.getElementById('wiz-sede').value;
+          const fecha = document.getElementById('wiz-fecha').value;
+          const hora = document.getElementById('wiz-hora').value;
+          const motivo = document.getElementById('wiz-motivo').value.trim() || 'Consulta general';
+          document.getElementById('wiz-summary-box').innerHTML = `
+            <h4>Resumen antes de confirmar</h4>
+            <ul>
+              <li><strong>Especialidad:</strong> ${escapeHtml(esp)}</li>
+              <li><strong>Sede:</strong> ${escapeHtml(sede)}</li>
+              <li><strong>Fecha y hora:</strong> ${escapeHtml(formatDateEs(fecha))} a las ${escapeHtml(hora)}</li>
+              <li><strong>Motivo:</strong> ${escapeHtml(motivo)}</li>
+            </ul>
+          `;
+        }
+      }
+
+      function clearFieldError(id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '';
+      }
+
+      function setFieldError(id, msg) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = msg;
+      }
+
+      function renderReminders() {
+        const list = document.getElementById('reminders-list');
+        if (state.reminders.length === 0) {
+          list.innerHTML = '<p class="muted-text">No tienes recordatorios configurados. Crea uno abajo para recibir avisos previos.</p>';
+          updateGlobalMetrics();
+          return;
+        }
+
+        list.innerHTML = state.reminders.map((rem) => `
+          <article class="reminder-item ${rem.active ? '' : 'is-paused'}">
+            <div class="reminder-main">
+              <div class="reminder-top">
+                <strong>${escapeHtml(rem.title)}</strong>
+                <span class="status-tag ${rem.active ? 'tag-active' : 'tag-paused'}">${rem.active ? 'Activo' : 'Pausado'}</span>
+              </div>
+              <p class="reminder-date">Aviso programado: ${escapeHtml(rem.datetime.replace('T', ' · '))}</p>
+              <p class="reminder-req"><strong>Requisitos:</strong> ${escapeHtml(rem.requirement || 'Llegar 15 minutos antes con DNI.')}</p>
+            </div>
+            <div class="reminder-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-toggle-rem="${rem.id}" aria-pressed="${rem.active}">
+                ${rem.active ? 'Desactivar' : 'Activar'}
+              </button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" data-delete-rem="${rem.id}" aria-label="Eliminar recordatorio ${escapeHtml(rem.title)}">Eliminar</button>
+            </div>
+          </article>
+        `).join('');
+        updateGlobalMetrics();
+      }
+
+      /* =================================================================
+         PANTALLA 2: ACCESIBILIDAD, VOZ SIMULADA Y CENTROS ACCESIBLES
+      ================================================================= */
+      function applyA11ySettings() {
+        document.documentElement.style.fontSize = (16 * (state.a11y.fontScale / 100)) + 'px';
+        document.body.classList.toggle('high-contrast', state.a11y.highContrast);
+        document.body.classList.toggle('high-legibility', state.a11y.highLegibility);
+        document.body.classList.toggle('focus-boost', state.a11y.focusBoost);
+
+        document.getElementById('font-scale-display').textContent = 'Texto: ' + state.a11y.fontScale + '%';
+        document.getElementById('btn-toggle-contrast').setAttribute('aria-pressed', String(state.a11y.highContrast));
+        document.getElementById('btn-toggle-contrast').classList.toggle('is-active-control', state.a11y.highContrast);
+        document.getElementById('btn-toggle-legibility').setAttribute('aria-pressed', String(state.a11y.highLegibility));
+        document.getElementById('btn-toggle-legibility').classList.toggle('is-active-control', state.a11y.highLegibility);
+        document.getElementById('btn-toggle-focus').setAttribute('aria-pressed', String(state.a11y.focusBoost));
+        document.getElementById('btn-toggle-focus').classList.toggle('is-active-control', state.a11y.focusBoost);
+
+        const anyActive = state.a11y.fontScale !== 100 || state.a11y.highContrast || state.a11y.highLegibility || state.a11y.focusBoost;
+        document.getElementById('a11y-status-pill').hidden = !anyActive;
+      }
+
+      function renderAccessibleCenters() {
+        const grid = document.getElementById('centers-grid');
+        const tbody = document.getElementById('centers-table-body');
+        const q = state.accesibleSearch.trim().toLowerCase();
+
+        const filtered = CENTERS_DATA.filter((ctr) => {
+          const matchInfra = state.infraFilter === 'todas' || ctr.features.includes(state.infraFilter);
+          if (!matchInfra) return false;
+          if (!q) return true;
+          const featuresText = ctr.features.map((f) => FEATURE_LABELS[f]).join(' ');
+          return (ctr.name + ' ' + ctr.address + ' ' + featuresText).toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p>No se encontraron sedes con esos filtros de accesibilidad.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-centers">Mostrar todas las sedes</button>
+            </div>
+          `;
+          document.getElementById('btn-clear-centers').addEventListener('click', () => {
+            state.infraFilter = 'todas';
+            state.accesibleSearch = '';
+            document.getElementById('search-accesible').value = '';
+            setActivePill('#infra-filters', 'todas', 'data-infra');
+            renderAccessibleCenters();
+          });
+        } else {
+          grid.innerHTML = filtered.map((ctr) => {
+            const isSaved = state.savedCenters.has(ctr.id);
+            const tagsHtml = ctr.features.map((f) => `<span class="infra-tag">${escapeHtml(FEATURE_LABELS[f])}</span>`).join('');
+            return `
+              <article class="media-card">
+                <div class="card-media">
+                  <img src="${ctr.image}" alt="${escapeHtml(ctr.alt)}" loading="lazy">
+                  <span class="floating-badge">${escapeHtml(ctr.badge)}</span>
+                  <button type="button" class="floating-action-btn ${isSaved ? 'is-saved' : ''}" data-save-center="${ctr.id}" aria-pressed="${isSaved}" aria-label="Guardar sede ${escapeHtml(ctr.name)} como favorita" title="Guardar sede accesible">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M12 21s-7-4.5-7-10.2A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7 3.3C19 16.5 12 21 12 21z"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta-row">
+                    <span class="card-category">Sede Municipal</span>
+                    <span class="accent-stat">${escapeHtml(ctr.keyStat)}</span>
+                  </div>
+                  <h3>${escapeHtml(ctr.name)}</h3>
+                  <p>${escapeHtml(ctr.address)}</p>
+                  <div class="infra-tags-row">${tagsHtml}</div>
+                  <div class="card-footer-actions">
+                    <button type="button" class="btn btn-primary btn-full" data-choose-center="${escapeHtml(ctr.name)}">Usar esta sede para reservar</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        // Tabla comparativa completa resaltando las sedes coincidentes
+        const matchedIds = new Set(filtered.map((c) => c.id));
+        tbody.innerHTML = CENTERS_DATA.map((ctr) => {
+          const check = (key) => ctr.features.includes(key)
+            ? '<span class="table-yes" aria-label="Disponible">✔ Sí</span>'
+            : '<span class="table-no" aria-label="No disponible">— No</span>';
+          return `
+            <tr class="${matchedIds.has(ctr.id) ? '' : 'row-dimmed'}">
+              <th scope="row">${escapeHtml(ctr.name)}</th>
+              <td>${check('rampa')}</td>
+              <td>${check('ascensor')}</td>
+              <td>${check('prioritaria')}</td>
+              <td>${check('braille')}</td>
+              <td>${check('estacionamiento')}</td>
+              <td><strong>${escapeHtml(ctr.waitTime)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function processVoiceCommand(transcript) {
+        const lower = transcript.toLowerCase();
+        let specialty = 'Medicina General';
+        if (lower.includes('fisioterapia') || lower.includes('rehabilita')) specialty = 'Fisioterapia y Rehabilitación';
+        else if (lower.includes('oftalmo') || lower.includes('vista') || lower.includes('ojos')) specialty = 'Oftalmología';
+        else if (lower.includes('trauma') || lower.includes('rodilla') || lower.includes('espalda')) specialty = 'Traumatología';
+        else if (lower.includes('geria')) specialty = 'Geriatría';
+
+        let center = 'Policlínico Municipal Central';
+        if (lower.includes('estacionamiento') || lower.includes('norte')) center = 'Clínica Vecinal Norte';
+        else if (lower.includes('san martín') || lower.includes('primer piso')) center = 'Centro Comunitario San Martín';
+
+        let time = '10:00';
+        if (lower.includes('9') || lower.includes('nueve')) time = '09:00';
+        else if (lower.includes('tarde') || lower.includes('3') || lower.includes('15')) time = '15:00';
+        else if (lower.includes('11')) time = '11:00';
+
+        const needs = [];
+        if (lower.includes('rampa')) needs.push('Rampa certificada');
+        if (lower.includes('ascensor')) needs.push('Ascensor amplio');
+        if (lower.includes('braille')) needs.push('Señalización Braille y audio');
+        if (lower.includes('prioritaria') || lower.includes('preferencial')) needs.push('Atención prioritaria');
+        if (lower.includes('estacionamiento')) needs.push('Estacionamiento accesible');
+        if (needs.length === 0) needs.push('Atención preferencial en primer piso');
+
+        state.voiceDraft = {
+          specialty,
+          center,
+          date: '2026-12-15',
+          time,
+          notes: 'Reserva asistida por voz · Facilidades: ' + needs.join(', ')
+        };
+
+        document.getElementById('voice-transcript-text').textContent = '“' + transcript + '”';
+        document.getElementById('voice-transcript-text').classList.remove('transcript-placeholder');
+        document.getElementById('voice-parsed-list').innerHTML = `
+          <li><strong>Especialidad detectada:</strong> ${escapeHtml(specialty)}</li>
+          <li><strong>Sede accesible recomendada:</strong> ${escapeHtml(center)}</li>
+          <li><strong>Fecha y hora sugerida:</strong> ${escapeHtml(formatDateEs(state.voiceDraft.date))} a las ${escapeHtml(time)}</li>
+          <li><strong>Soporte solicitado:</strong> ${escapeHtml(needs.join(', '))}</li>
+        `;
+        document.getElementById('voice-parsed-card').hidden = false;
+
+        const msg = 'Detecté una solicitud de ' + specialty + ' en ' + center + ' a las ' + time + '. Revisa y confirma manualmente.';
+        notify(msg);
+        speakIfEnabled(msg);
+      }
+
+      function startVoiceInteraction() {
+        const micBtn = document.getElementById('btn-voice-mic');
+        const titleEl = document.getElementById('mic-btn-title');
+        const subEl = document.getElementById('mic-btn-sub');
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        const runSimulation = () => {
+          micBtn.classList.add('is-listening');
+          micBtn.setAttribute('aria-pressed', 'true');
+          titleEl.textContent = 'Escuchando comando simulado...';
+          subEl.textContent = 'Procesando tu solicitud accesible sin conexión externa';
+
+          setTimeout(() => {
+            micBtn.classList.remove('is-listening');
+            micBtn.setAttribute('aria-pressed', 'false');
+            titleEl.textContent = 'Pulsa para hablar con SaludGuía IA';
+            subEl.textContent = 'Usa tu micrófono o prueba un comando simulado debajo (funciona sin internet)';
+            processVoiceCommand('Quiero una cita de fisioterapia con rampa y ascensor mañana a las 10');
+          }, 1100);
+        };
+
+        if (!SpeechRec) {
+          runSimulation();
+          return;
+        }
+
+        try {
+          const recognition = new SpeechRec();
+          recognition.lang = 'es-PE';
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          micBtn.classList.add('is-listening');
+          micBtn.setAttribute('aria-pressed', 'true');
+          titleEl.textContent = 'Escuchando tu voz...';
+          subEl.textContent = 'Di por ejemplo: "Cita de oftalmología con rampa a las 10"';
+
+          let handled = false;
+          recognition.onresult = (event) => {
+            handled = true;
+            const spoken = event.results[0][0].transcript;
+            micBtn.classList.remove('is-listening');
+            micBtn.setAttribute('aria-pressed', 'false');
+            titleEl.textContent = 'Pulsa para hablar con SaludGuía IA';
+            subEl.textContent = 'Usa tu micrófono o prueba un comando simulado debajo (funciona sin internet)';
+            processVoiceCommand(spoken);
+          };
+          recognition.onerror = () => {
+            if (!handled) {
+              handled = true;
+              runSimulation();
+            }
+          };
+          recognition.onend = () => {
+            if (!handled) {
+              micBtn.classList.remove('is-listening');
+              micBtn.setAttribute('aria-pressed', 'false');
+              titleEl.textContent = 'Pulsa para hablar con SaludGuía IA';
+              subEl.textContent = 'Usa tu micrófono o prueba un comando simulado debajo (funciona sin internet)';
+            }
+          };
+          recognition.start();
+        } catch (err) {
+          runSimulation();
+        }
+      }
+
+      /* =================================================================
+         PANTALLA 3: CALENDARIO FAMILIAR, BÓVEDA E HISTORIAL
+      ================================================================= */
+      const MONTH_NAMES = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+
+      function formatDateEs(isoDate) {
+        if (!isoDate || !isoDate.includes('-')) return isoDate;
+        const parts = isoDate.split('-');
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return parts[2] + ' de ' + (MONTH_NAMES[mIdx] || parts[1]) + ' de ' + parts[0];
+      }
+
+      function getFilteredAppointments() {
+        const q = state.familySearch.trim().toLowerCase();
+        return state.appointments.filter((c) => {
+          const matchMember = state.familyMemberFilter === 'todos' || c.member === state.familyMemberFilter;
+          if (!matchMember) return false;
+          if (!q) return true;
+          return (c.member + ' ' + c.specialty + ' ' + c.center + ' ' + c.notes).toLowerCase().includes(q);
+        });
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById('calendar-grid');
+        const label = document.getElementById('calendar-month-label');
+        const year = state.calendarYear;
+        const month = state.calendarMonth;
+
+        label.textContent = MONTH_NAMES[month] + ' ' + year;
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const filtered = getFilteredAppointments();
+
+        let html = '';
+        for (let i = 0; i < startOffset; i++) {
+          html += '<div class="cal-cell cal-empty" aria-hidden="true"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(month + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const iso = `${year}-${mm}-${dd}`;
+          const dayAppts = filtered.filter((a) => a.date === iso);
+          const isSelected = state.selectedCalendarDate === iso;
+
+          const dots = dayAppts.map((a) => {
+            const color = FAMILY_COLORS[a.member] || '#2B72B5';
+            return `<span class="cal-pill" style="background:${color};" title="${escapeHtml(a.member + ': ' + a.specialty)}">${escapeHtml(a.member.split(' ')[0])}</span>`;
+          }).join('');
+
+          html += `
+            <button type="button" class="cal-cell ${dayAppts.length ? 'has-events' : ''} ${isSelected ? 'is-selected' : ''}" data-cal-date="${iso}" aria-label="${day} de ${MONTH_NAMES[month]}: ${dayAppts.length} cita(s)">
+              <span class="cal-day-num">${day}</span>
+              <span class="cal-events-wrap">${dots}</span>
+            </button>
+          `;
+        }
+
+        grid.innerHTML = html;
+        renderCalendarDayDetail(state.selectedCalendarDate);
+      }
+
+      function renderCalendarDayDetail(isoDate) {
+        const detail = document.getElementById('calendar-day-detail');
+        const filtered = getFilteredAppointments().filter((a) => a.date === isoDate);
+        if (!isoDate) {
+          detail.innerHTML = 'Selecciona cualquier día del calendario para revisar las citas familiares.';
+          return;
+        }
+        if (filtered.length === 0) {
+          detail.innerHTML = `<strong>${escapeHtml(formatDateEs(isoDate))}:</strong> No hay citas registradas para el filtro actual.`;
+          return;
+        }
+        detail.innerHTML = `
+          <strong>Citas del ${escapeHtml(formatDateEs(isoDate))}:</strong>
+          <ul class="cal-detail-list">
+            ${filtered.map((a) => `
+              <li>
+                <span class="member-dot" style="background:${FAMILY_COLORS[a.member] || '#2B72B5'};"></span>
+                <strong>${escapeHtml(a.member)}</strong> · ${escapeHtml(a.specialty)} (${escapeHtml(a.time)}) en ${escapeHtml(a.center)} — <em>${escapeHtml(a.status)}</em>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      }
+
+      function renderDocuments() {
+        const grid = document.getElementById('documents-grid');
+        const q = state.familySearch.trim().toLowerCase();
+        const filtered = state.documents.filter((doc) => {
+          const matchMember = state.familyMemberFilter === 'todos' || doc.member === state.familyMemberFilter;
+          if (!matchMember) return false;
+          if (!q) return true;
+          return (doc.type + ' ' + doc.member + ' ' + doc.title + ' ' + doc.code).toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<p class="muted-text">No hay documentos que coincidan con el filtro seleccionado.</p>';
+          updateGlobalMetrics();
+          return;
+        }
+
+        grid.innerHTML = filtered.map((doc) => {
+          const color = FAMILY_COLORS[doc.member] || '#2B72B5';
+          return `
+            <article class="doc-card">
+              <div class="doc-card-top">
+                <span class="doc-type-badge">${escapeHtml(doc.type)}</span>
+                <span class="member-tag">
+                  <span class="member-dot" style="background:${color};"></span>
+                  ${escapeHtml(doc.member)}
+                </span>
+              </div>
+              <h3>${escapeHtml(doc.title)}</h3>
+              <p class="doc-code">${escapeHtml(doc.code)}</p>
+              <div class="doc-status-row">
+                <span class="status-tag ${doc.ready ? 'tag-active' : 'tag-warn'}">${doc.ready ? 'Listo para cita' : 'Pendiente de revisar'}</span>
+              </div>
+              <div class="doc-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-toggle-doc="${doc.id}">
+                  ${doc.ready ? 'Marcar pendiente' : 'Marcar listo'}
+                </button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" data-delete-doc="${doc.id}">Eliminar</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+        updateGlobalMetrics();
+      }
+
+      function renderFamilyHistory() {
+        const list = document.getElementById('family-history-list');
+        const filtered = getFilteredAppointments().slice().sort((a, b) => a.date.localeCompare(b.date));
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<p class="muted-text">No hay citas registradas para este integrante o búsqueda.</p>';
+          updateGlobalMetrics();
+          return;
+        }
+
+        list.innerHTML = filtered.map((cit) => {
+          const color = FAMILY_COLORS[cit.member] || '#2B72B5';
+          const isDone = cit.status === 'Realizada';
+          return `
+            <article class="history-item">
+              <div class="history-color-bar" style="background:${color};" aria-hidden="true"></div>
+              <div class="history-body">
+                <div class="history-top">
+                  <div>
+                    <span class="member-tag"><span class="member-dot" style="background:${color};"></span>${escapeHtml(cit.member)}</span>
+                    <strong>${escapeHtml(cit.specialty)}</strong>
+                  </div>
+                  <span class="status-tag ${isDone ? 'tag-done' : 'tag-active'}">${escapeHtml(cit.status)}</span>
+                </div>
+                <p class="history-meta">${escapeHtml(formatDateEs(cit.date))} · ${escapeHtml(cit.time)} · ${escapeHtml(cit.center)}</p>
+                <p class="history-notes">${escapeHtml(cit.notes || 'Sin observaciones adicionales.')}</p>
+                <div class="history-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-toggle-cita="${cit.id}">
+                    ${isDone ? 'Reabrir como próxima' : 'Marcar realizada'}
+                  </button>
+                  <button type="button" class="btn btn-danger-ghost btn-sm" data-delete-cita="${cit.id}">Cancelar cita</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+        updateGlobalMetrics();
+      }
+
+      /* =================================================================
+         ASISTENTE IA: SALUDGUÍA IA
+      ================================================================= */
+      function addAiUserBubble(text) {
+        const feed = document.getElementById('ai-messages');
+        const div = document.createElement('div');
+        div.className = 'ai-bubble ai-bubble-user';
+        div.innerHTML = `<p>${escapeHtml(text)}</p>`;
+        feed.appendChild(div);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function addAiRecommendation({ title, body, actionLabel, actionPayload, isWelcomeOnly }) {
+        const feed = document.getElementById('ai-messages');
+        const id = 'ai-rec-' + (state.aiNextId++);
+        const article = document.createElement('article');
+        article.className = 'ai-bubble ai-bubble-bot';
+        article.id = id;
+
+        if (isWelcomeOnly) {
+          article.innerHTML = `
+            <strong class="ai-bubble-title">${escapeHtml(title)}</strong>
+            <p>${escapeHtml(body)}</p>
+          `;
+        } else {
+          article.innerHTML = `
+            <strong class="ai-bubble-title">${escapeHtml(title)}</strong>
+            <p>${escapeHtml(body)}</p>
+            <div class="ai-rec-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-ai-apply="${id}">${escapeHtml(actionLabel || 'Usar recomendación')}</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ai-dismiss="${id}">Descartar</button>
+            </div>
+          `;
+          article.dataset.payload = JSON.stringify(actionPayload || {});
+        }
+
+        feed.appendChild(article);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function generateAiResponse(promptText) {
+        const lower = promptText.toLowerCase();
+        const lvl = state.aiPrefs.level;
+        const member = state.aiPrefs.member;
+
+        // 1. Términos médicos del glosario
+        for (const term of Object.keys(MEDICAL_GLOSSARY)) {
+          if (lower.includes(term.toLowerCase())) {
+            const explanation = MEDICAL_GLOSSARY[term][lvl] || MEDICAL_GLOSSARY[term]['muy-sencillo'];
+            addAiRecommendation({
+              title: 'Explicación clara: ' + term,
+              body: explanation + ' Si deseas, puedo preparar el asistente de primera cita en Medicina General.',
+              actionLabel: 'Usar recomendación',
+              actionPayload: { type: 'prefill-wizard', specialty: term === 'Profilaxis' ? 'Odontología' : term === 'Perfil lipídico' ? 'Laboratorio Clínico' : 'Medicina General' }
+            });
+            speakIfEnabled(term + '. ' + explanation);
+            return;
+          }
+        }
+
+        // 2. Reserva por voz / accesibilidad
+        if (lower.includes('voz') || lower.includes('accesib') || lower.includes('rampa') || lower.includes('visual') || lower.includes('contraste')) {
+          const text = 'Puedes reservar hablando directamente o usando botones amplios en la sección de Accesibilidad. También puedo llevarte al modo de reserva por voz y activar texto más grande si lo deseas.';
+          addAiRecommendation({
+            title: 'Guía para reservar por voz',
+            body: text,
+            actionLabel: 'Usar recomendación',
+            actionPayload: { type: 'open-voice-mode' }
+          });
+          speakIfEnabled(text);
+          return;
+        }
+
+        // 3. Documentos / adulto mayor / familia
+        if (lower.includes('documento') || lower.includes('adulto mayor') || lower.includes('abuela') || lower.includes('niño') || lower.includes('mateo') || lower.includes('llevar')) {
+          const isChild = lower.includes('niño') || lower.includes('mateo') || member === 'Mateo';
+          const targetName = isChild ? 'Mateo' : (member === 'Para mí' ? 'Abuela Rosa' : member);
+          const docs = isChild
+            ? 'DNI del menor, DNI del acompañante, carné de seguro y cartilla de vacunación.'
+            : 'DNI original, carné de seguro municipal, recetas vigentes y lista escrita de medicamentos actuales.';
+          const body = `Para ${targetName}, te recomiendo llevar: ${docs} Puedo agregar un recordatorio automático con esta lista.`;
+          addAiRecommendation({
+            title: 'Documentos sugeridos para ' + targetName,
+            body,
+            actionLabel: 'Usar recomendación',
+            actionPayload: { type: 'add-doc-reminder', targetName, docs }
+          });
+          speakIfEnabled(body);
+          return;
+        }
+
+        // 4. Respuesta contextual general
+        if (state.activeView === 'accesibilidad') {
+          const body = 'Para mayor comodidad visual, te sugiero activar el aumento de texto y revisar el Policlínico Municipal Central, que cuenta con rampa, ascensor y señalización Braille.';
+          addAiRecommendation({
+            title: 'Recomendación accesible',
+            body,
+            actionLabel: 'Usar recomendación',
+            actionPayload: { type: 'boost-a11y' }
+          });
+          speakIfEnabled(body);
+        } else if (state.activeView === 'familia') {
+          const body = `Veo que estás coordinando a la familia (${member}). Te sugiero abrir el formulario de cita familiar para agendar el próximo control y verificar documentos pendientes en la bóveda.`;
+          addAiRecommendation({
+            title: 'Siguiente paso para tu familia',
+            body,
+            actionLabel: 'Usar recomendación',
+            actionPayload: { type: 'focus-family-booking', member: member === 'Para mí' ? 'Abuela Rosa' : member }
+          });
+          speakIfEnabled(body);
+        } else {
+          const body = 'Para tu primera reserva, lo más sencillo es elegir Medicina General (donde se realiza un triaje breve y te orientan). ¿Quieres que pre-llene el Paso 1 del asistente por ti?';
+          addAiRecommendation({
+            title: 'Guía rápida de primera cita',
+            body,
+            actionLabel: 'Usar recomendación',
+            actionPayload: { type: 'prefill-wizard', specialty: 'Medicina General' }
+          });
+          speakIfEnabled(body);
+        }
+      }
+
+      function applyAiPayload(payload, cardEl) {
+        if (payload.type === 'prefill-wizard') {
+          switchView('nuevos', 'titulo-wizard');
+          document.getElementById('wiz-especialidad').value = payload.specialty || 'Medicina General';
+          setWizardStep(1);
+          notify('SaludGuía IA pre-seleccionó ' + (payload.specialty || 'Medicina General') + '. Revisa y confirma manualmente.');
+        } else if (payload.type === 'open-voice-mode') {
+          switchView('accesibilidad', 'titulo-dual');
+          activateDualMode('voz');
+          notify('Modo de reserva asistida por voz abierto. Pulsa el micrófono o una frase de ejemplo.');
+        } else if (payload.type === 'add-doc-reminder') {
+          state.reminders.unshift({
+            id: 'rem-' + Date.now(),
+            title: 'Checklist de documentos – ' + payload.targetName,
+            datetime: '2026-12-13T19:00',
+            requirement: payload.docs,
+            active: true
+          });
+          renderReminders();
+          notify('Recordatorio de documentos agregado para ' + payload.targetName + '.');
+        } else if (payload.type === 'boost-a11y') {
+          state.a11y.fontScale = Math.min(130, state.a11y.fontScale + 15);
+          state.a11y.highLegibility = true;
+          applyA11ySettings();
+          notify('Se aplicó texto ampliado y mayor espaciado.');
+        } else if (payload.type === 'focus-family-booking') {
+          switchView('familia', 'panel-cita-familiar');
+          const form = document.getElementById('form-family-booking');
+          form.hidden = false;
+          document.getElementById('btn-toggle-fam-booking').setAttribute('aria-expanded', 'true');
+          document.getElementById('btn-toggle-fam-booking').textContent = 'Ocultar formulario';
+          document.getElementById('fam-paciente').value = payload.member || 'Abuela Rosa';
+          notify('Formulario de cita familiar preparado para ' + (payload.member || 'Abuela Rosa') + '.');
+        }
+
+        const actions = cardEl.querySelector('.ai-rec-actions');
+        if (actions) {
+          actions.innerHTML = '<span class="ai-applied-tag">✔ Recomendación aplicada</span>';
+        }
+      }
+
+      /* =================================================================
+         HELPERS DE UI
+      ================================================================= */
+      function setActivePill(containerSelector, value, attrName) {
+        document.querySelectorAll(containerSelector + ' .filter-pill').forEach((btn) => {
+          const active = btn.getAttribute(attrName) === value;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function activateDualMode(mode) {
+        const isManual = mode === 'manual';
+        const tabManual = document.getElementById('tab-modo-manual');
+        const tabVoz = document.getElementById('tab-modo-voz');
+        const panelManual = document.getElementById('panel-modo-manual');
+        const panelVoz = document.getElementById('panel-modo-voz');
+
+        tabManual.classList.toggle('is-active', isManual);
+        tabManual.setAttribute('aria-selected', String(isManual));
+        panelManual.hidden = !isManual;
+
+        tabVoz.classList.toggle('is-active', !isManual);
+        tabVoz.setAttribute('aria-selected', String(!isManual));
+        panelVoz.hidden = isManual;
+      }
+
+      /* =================================================================
+         INICIALIZACIÓN Y EVENTOS
+      ================================================================= */
+      function initDefaultDates() {
+        const defaultDate = '2026-12-15';
+        const wizFecha = document.getElementById('wiz-fecha');
+        const famFecha = document.getElementById('fam-fecha');
+        const remFecha = document.getElementById('rem-fecha');
+        if (wizFecha) {
+          wizFecha.min = '2026-12-10';
+          wizFecha.value = defaultDate;
+        }
+        if (famFecha) {
+          famFecha.min = '2026-12-10';
+          famFecha.value = '2026-12-18';
+        }
+        if (remFecha) {
+          remFecha.value = '2026-12-14T18:00';
+        }
+      }
+
+      function bindEvents() {
+        // Navegación principal (desktop + móvil)
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+        });
+
+        // Saltos rápidos (footer y resumen rápido)
+        document.querySelectorAll('[data-jump-view]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchView(btn.getAttribute('data-jump-view'), btn.getAttribute('data-jump-target'));
+          });
+        });
+
+        document.getElementById('btn-header-counter').addEventListener('click', () => {
+          document.getElementById('resumen-rapido').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          notify('Mostrando resumen rápido de citas y recordatorios.');
+        });
+
+        document.getElementById('btn-mobile-ai').addEventListener('click', () => {
+          document.getElementById('saludguia-aside').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('ai-input').focus();
+          notify('SaludGuía IA listo para ayudarte.');
+        });
+
+        /* --- PANTALLA 1 --- */
+        document.getElementById('search-nuevos').addEventListener('input', (e) => {
+          state.nuevosSearch = e.target.value;
+          renderServices();
+        });
+        document.getElementById('form-search-nuevos').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.nuevosSearch = document.getElementById('search-nuevos').value;
+          renderServices();
+          notify('Búsqueda actualizada en especialidades y términos médicos.');
+        });
+
+        document.getElementById('nuevos-filters').addEventListener('click', (e) => {
+          const pill = e.target.closest('.filter-pill');
+          if (!pill) return;
+          state.nuevosCategory = pill.getAttribute('data-category');
+          setActivePill('#nuevos-filters', state.nuevosCategory, 'data-category');
+          renderServices();
+          notify('Filtro aplicado: ' + pill.textContent.trim());
+        });
+
+        // Delegación en tarjetas de servicios (términos interactivos, bookmark, reservar)
+        document.getElementById('services-grid').addEventListener('click', (e) => {
+          const saveBtn = e.target.closest('[data-save-service]');
+          if (saveBtn) {
+            const id = saveBtn.getAttribute('data-save-service');
+            const srv = SERVICES_DATA.find((s) => s.id === id);
+            if (state.savedServices.has(id)) {
+              state.savedServices.delete(id);
+              notify('Quitaste el aviso rápido de ' + srv.name + '.');
+            } else {
+              state.savedServices.add(id);
+              state.reminders.unshift({
+                id: 'rem-' + Date.now(),
+                title: 'Recordatorio: revisar turno en ' + srv.name,
+                datetime: '2026-12-14T09:00',
+                requirement: 'Llevar DNI original y revisar términos clave (' + srv.terms.join(', ') + ').',
+                active: true
+              });
+              renderReminders();
+              notify('Guardado y recordatorio rápido creado para ' + srv.name + '.');
+            }
+            renderServices();
+            return;
+          }
+
+          const termBtn = e.target.closest('[data-term]');
+          if (termBtn) {
+            const term = termBtn.getAttribute('data-term');
+            const srvId = termBtn.getAttribute('data-srv');
+            const box = document.getElementById('explain-' + srvId);
+            const lvl = state.aiPrefs.level;
+            const explanation = (MEDICAL_GLOSSARY[term] && MEDICAL_GLOSSARY[term][lvl]) || '';
+
+            const isSameOpen = !box.hidden && box.dataset.currentTerm === term;
+            if (isSameOpen) {
+              box.hidden = true;
+              termBtn.setAttribute('aria-expanded', 'false');
+            } else {
+              box.dataset.currentTerm = term;
+              box.innerHTML = `
+                <div class="term-explain-inner">
+                  <strong>${escapeHtml(term)} en lenguaje sencillo:</strong>
+                  <p>${escapeHtml(explanation)}</p>
+                  <button type="button" class="link-btn-accent" data-ask-ai-term="${escapeHtml(term)}">Preguntar más a SaludGuía IA →</button>
+                </div>
+              `;
+              box.hidden = false;
+              termBtn.setAttribute('aria-expanded', 'true');
+              notify('Explicación desplegada para: ' + term);
+            }
+            return;
+          }
+
+          const askAiBtn = e.target.closest('[data-ask-ai-term]');
+          if (askAiBtn) {
+            const term = askAiBtn.getAttribute('data-ask-ai-term');
+            addAiUserBubble('Explícame qué significa ' + term);
+            generateAiResponse(term);
+            document.getElementById('saludguia-aside').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+
+          const selBtn = e.target.closest('[data-select-specialty]');
+          if (selBtn) {
+            const sp = selBtn.getAttribute('data-select-specialty');
+            const select = document.getElementById('wiz-especialidad');
+            // Buscar coincidencia exacta o parcial
+            const matchOpt = Array.from(select.options).find((o) => sp.toLowerCase().includes(o.value.toLowerCase()) && o.value !== '');
+            select.value = matchOpt ? matchOpt.value : 'Medicina General';
+            setWizardStep(1);
+            document.getElementById('titulo-wizard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            notify('Especialidad cargada en el Paso 1: ' + select.value);
+          }
+        });
+
+        // Wizard paso a paso
+        document.getElementById('btn-wiz-next-1').addEventListener('click', () => {
+          clearFieldError('err-wiz-especialidad');
+          const esp = document.getElementById('wiz-especialidad').value;
+          if (!esp) {
+            setFieldError('err-wiz-especialidad', 'Por favor selecciona una especialidad para continuar.');
+            document.getElementById('wiz-especialidad').focus();
+            notify('Falta seleccionar la especialidad médica.', 'error');
+            return;
+          }
+          setWizardStep(2);
+          notify('Paso 2: elige la sede municipal, fecha y horario.');
+        });
+
+        document.getElementById('btn-wiz-prev-2').addEventListener('click', () => setWizardStep(1));
+        document.getElementById('btn-wiz-prev-3').addEventListener('click', () => setWizardStep(2));
+
+        document.getElementById('wiz-horarios').addEventListener('click', (e) => {
+          const btn = e.target.closest('.slot-btn');
+          if (!btn) return;
+          document.querySelectorAll('#wiz-horarios .slot-btn').forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          document.getElementById('wiz-hora').value = btn.getAttribute('data-time');
+          clearFieldError('err-wiz-hora');
+        });
+
+        document.getElementById('btn-wiz-next-2').addEventListener('click', () => {
+          clearFieldError('err-wiz-sede');
+          clearFieldError('err-wiz-fecha');
+          clearFieldError('err-wiz-hora');
+          let ok = true;
+          if (!document.getElementById('wiz-sede').value) {
+            setFieldError('err-wiz-sede', 'Selecciona un centro de salud municipal.');
+            ok = false;
+          }
+          if (!document.getElementById('wiz-fecha').value) {
+            setFieldError('err-wiz-fecha', 'Elige una fecha válida.');
+            ok = false;
+          }
+          if (!document.getElementById('wiz-hora').value) {
+            setFieldError('err-wiz-hora', 'Selecciona un horario disponible.');
+            ok = false;
+          }
+          if (!ok) {
+            notify('Completa sede, fecha y horario antes de continuar.', 'error');
+            return;
+          }
+          setWizardStep(3);
+          notify('Paso 3: revisa el resumen y confirma manualmente.');
+        });
+
+        document.getElementById('wizard-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearFieldError('err-wiz-nombre');
+          const nombre = document.getElementById('wiz-nombre').value.trim();
+          if (nombre.length < 3) {
+            setFieldError('err-wiz-nombre', 'Ingresa el nombre completo del paciente.');
+            document.getElementById('wiz-nombre').focus();
+            notify('Ingresa un nombre válido para confirmar.', 'error');
+            return;
+          }
+
+          const esp = document.getElementById('wiz-especialidad').value;
+          const sede = document.getElementById('wiz-sede').value;
+          const fecha = document.getElementById('wiz-fecha').value;
+          const hora = document.getElementById('wiz-hora').value;
+          const motivo = document.getElementById('wiz-motivo').value.trim();
+          const createRem = document.getElementById('wiz-crear-recordatorio').checked;
+
+          const memberMatch = Object.keys(FAMILY_COLORS).find((m) => nombre.toLowerCase().includes(m.toLowerCase())) || 'Elena';
+
+          state.appointments.push({
+            id: 'cit-' + Date.now(),
+            member: memberMatch,
+            specialty: esp,
+            center: sede,
+            date: fecha,
+            time: hora,
+            status: 'Próxima',
+            notes: motivo || 'Primera cita guiada para ' + nombre + '.'
+          });
+
+          if (createRem) {
+            state.reminders.unshift({
+              id: 'rem-' + Date.now(),
+              title: 'Cita de ' + esp + ' – ' + nombre,
+              datetime: fecha + 'T' + hora,
+              requirement: 'Llegar 15 minutos antes con DNI original y carné de seguro.',
+              active: true
+            });
+          }
+
+          renderReminders();
+          renderCalendar();
+          renderFamilyHistory();
+
+          document.getElementById('wizard-form').hidden = true;
+          const conf = document.getElementById('wizard-confirmation');
+          document.getElementById('wizard-confirmation-text').textContent =
+            `${nombre}: tu cita de ${esp} en ${sede} quedó agendada para el ${formatDateEs(fecha)} a las ${hora}.`;
+          conf.hidden = false;
+
+          notify('¡Cita médica confirmada y agregada a tu calendario!');
+        });
+
+        document.getElementById('btn-wiz-reset').addEventListener('click', () => {
+          document.getElementById('wizard-form').reset();
+          document.getElementById('wiz-nombre').value = 'Elena Morales';
+          document.getElementById('wiz-fecha').value = '2026-12-15';
+          document.getElementById('wiz-hora').value = '';
+          document.querySelectorAll('#wiz-horarios .slot-btn').forEach((b) => b.classList.remove('is-selected'));
+          document.getElementById('wizard-form').hidden = false;
+          document.getElementById('wizard-confirmation').hidden = true;
+          setWizardStep(1);
+        });
+
+        // Recordatorios: activar, desactivar, eliminar y crear
+        document.getElementById('reminders-list').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-rem]');
+          if (toggleBtn) {
+            const id = toggleBtn.getAttribute('data-toggle-rem');
+            const rem = state.reminders.find((r) => r.id === id);
+            if (rem) {
+              rem.active = !rem.active;
+              renderReminders();
+              notify(rem.active ? 'Recordatorio activado.' : 'Recordatorio pausado.');
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-rem]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-rem');
+            state.reminders = state.reminders.filter((r) => r.id !== id);
+            renderReminders();
+            notify('Recordatorio eliminado.');
+          }
+        });
+
+        document.getElementById('form-new-reminder').addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearFieldError('err-rem-titulo');
+          clearFieldError('err-rem-fecha');
+
+          const title = document.getElementById('rem-titulo').value.trim();
+          const dt = document.getElementById('rem-fecha').value;
+          const req = document.getElementById('rem-req').value.trim();
+
+          let valid = true;
+          if (!title) {
+            setFieldError('err-rem-titulo', 'Escribe un título breve para tu recordatorio.');
+            valid = false;
+          }
+          if (!dt) {
+            setFieldError('err-rem-fecha', 'Selecciona la fecha y hora del aviso.');
+            valid = false;
+          }
+          if (!valid) {
+            notify('Revisa los campos obligatorios del recordatorio.', 'error');
+            return;
+          }
+
+          state.reminders.unshift({
+            id: 'rem-' + Date.now(),
+            title,
+            datetime: dt,
+            requirement: req || 'Llegar 15 minutos antes con DNI.',
+            active: true
+          });
+
+          document.getElementById('form-new-reminder').reset();
+          document.getElementById('rem-fecha').value = '2026-12-15T08:00';
+          renderReminders();
+          notify('Nuevo recordatorio creado y activado.');
+        });
+
+        /* --- PANTALLA 2: ACCESIBILIDAD --- */
+        document.getElementById('btn-font-inc').addEventListener('click', () => {
+          state.a11y.fontScale = Math.min(135, state.a11y.fontScale + 10);
+          applyA11ySettings();
+          notify('Tamaño de texto aumentado a ' + state.a11y.fontScale + '%.');
+        });
+        document.getElementById('btn-font-dec').addEventListener('click', () => {
+          state.a11y.fontScale = Math.max(85, state.a11y.fontScale - 10);
+          applyA11ySettings();
+          notify('Tamaño de texto ajustado a ' + state.a11y.fontScale + '%.');
+        });
+        document.getElementById('btn-toggle-contrast').addEventListener('click', () => {
+          state.a11y.highContrast = !state.a11y.highContrast;
+          applyA11ySettings();
+          notify(state.a11y.highContrast ? 'Modo de alto contraste activado.' : 'Modo de alto contraste desactivado.');
+        });
+        document.getElementById('btn-toggle-legibility').addEventListener('click', () => {
+          state.a11y.highLegibility = !state.a11y.highLegibility;
+          applyA11ySettings();
+          notify(state.a11y.highLegibility ? 'Tipografía de alta legibilidad y mayor espaciado activados.' : 'Espaciado estándar restaurado.');
+        });
+        document.getElementById('btn-toggle-focus').addEventListener('click', () => {
+          state.a11y.focusBoost = !state.a11y.focusBoost;
+          applyA11ySettings();
+          notify(state.a11y.focusBoost ? 'Indicador de foco reforzado activado.' : 'Foco estándar restaurado.');
+        });
+        document.getElementById('btn-a11y-reset').addEventListener('click', () => {
+          state.a11y = { fontScale: 100, highContrast: false, highLegibility: false, focusBoost: false };
+          applyA11ySettings();
+          notify('Preferencias visuales restablecidas a valores iniciales.');
+        });
+
+        // Selector dual manual vs voz
+        document.getElementById('tab-modo-manual').addEventListener('click', () => {
+          activateDualMode('manual');
+          notify('Modo manual simplificado activo.');
+        });
+        document.getElementById('tab-modo-voz').addEventListener('click', () => {
+          activateDualMode('voz');
+          notify('Modo de reserva asistida por voz con IA activo.');
+        });
+
+        // Manual simplificado
+        document.getElementById('manual-especialidad-btns').addEventListener('click', (e) => {
+          const btn = e.target.closest('.big-choice-btn');
+          if (!btn) return;
+          document.querySelectorAll('.big-choice-btn').forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          document.getElementById('manual-especialidad').value = btn.getAttribute('data-val');
+          clearFieldError('err-manual-especialidad');
+        });
+
+        document.getElementById('form-manual-accesible').addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearFieldError('err-manual-especialidad');
+          clearFieldError('err-manual-sede');
+          clearFieldError('err-manual-turno');
+
+          const esp = document.getElementById('manual-especialidad').value;
+          const sede = document.getElementById('manual-sede').value;
+          const turno = document.getElementById('manual-turno').value;
+          const apoyo = document.getElementById('manual-silla-ruedas').checked;
+
+          let ok = true;
+          if (!esp) { setFieldError('err-manual-especialidad', 'Toca una especialidad arriba.'); ok = false; }
+          if (!sede) { setFieldError('err-manual-sede', 'Selecciona una sede accesible.'); ok = false; }
+          if (!turno) { setFieldError('err-manual-turno', 'Elige un turno preferido.'); ok = false; }
+          if (!ok) {
+            notify('Faltan datos para confirmar tu reserva accesible.', 'error');
+            return;
+          }
+
+          state.appointments.push({
+            id: 'cit-' + Date.now(),
+            member: 'Abuela Rosa',
+            specialty: esp,
+            center: sede,
+            date: '2026-12-17',
+            time: turno,
+            status: 'Próxima',
+            notes: apoyo ? 'Reserva accesible simplificada · Con apoyo en puerta y primer piso.' : 'Reserva accesible simplificada.'
+          });
+
+          renderCalendar();
+          renderFamilyHistory();
+          document.getElementById('form-manual-accesible').reset();
+          document.getElementById('manual-especialidad').value = '';
+          document.querySelectorAll('.big-choice-btn').forEach((b) => b.classList.remove('is-selected'));
+          notify('¡Reserva accesible confirmada en ' + sede + ' a las ' + turno + '!');
+        });
+
+        // Voz interactiva y simulada
+        document.getElementById('btn-voice-mic').addEventListener('click', startVoiceInteraction);
+
+        document.querySelectorAll('.sample-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            processVoiceCommand(chip.getAttribute('data-voice'));
+          });
+        });
+
+        document.getElementById('btn-voice-confirm').addEventListener('click', () => {
+          if (!state.voiceDraft) return;
+          state.appointments.push({
+            id: 'cit-' + Date.now(),
+            member: 'Abuela Rosa',
+            specialty: state.voiceDraft.specialty,
+            center: state.voiceDraft.center,
+            date: state.voiceDraft.date,
+            time: state.voiceDraft.time,
+            status: 'Próxima',
+            notes: state.voiceDraft.notes
+          });
+          const confirmedInfo = state.voiceDraft.specialty + ' en ' + state.voiceDraft.center;
+          state.voiceDraft = null;
+          document.getElementById('voice-parsed-card').hidden = true;
+          document.getElementById('voice-transcript-text').textContent = 'Reserva confirmada correctamente. Puedes dictar una nueva solicitud cuando gustes.';
+          renderCalendar();
+          renderFamilyHistory();
+          notify('Cita por voz confirmada manualmente: ' + confirmedInfo + '.');
+        });
+
+        document.getElementById('btn-voice-clear').addEventListener('click', () => {
+          state.voiceDraft = null;
+          document.getElementById('voice-parsed-card').hidden = true;
+          document.getElementById('voice-transcript-text').textContent = 'Solicitud limpiada. Pulsa el micrófono o selecciona una frase de ejemplo.';
+          document.getElementById('voice-transcript-text').classList.add('transcript-placeholder');
+          notify('Borrador de voz limpiado.');
+        });
+
+        // Buscador y filtros de centros accesibles
+        document.getElementById('search-accesible').addEventListener('input', (e) => {
+          state.accesibleSearch = e.target.value;
+          renderAccessibleCenters();
+        });
+        document.getElementById('form-search-accesible').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.accesibleSearch = document.getElementById('search-accesible').value;
+          renderAccessibleCenters();
+          notify('Centros accesibles filtrados.');
+        });
+        document.getElementById('infra-filters').addEventListener('click', (e) => {
+          const pill = e.target.closest('.filter-pill');
+          if (!pill) return;
+          state.infraFilter = pill.getAttribute('data-infra');
+          setActivePill('#infra-filters', state.infraFilter, 'data-infra');
+          renderAccessibleCenters();
+          notify('Infraestructura filtrada: ' + pill.textContent.trim());
+        });
+
+        document.getElementById('centers-grid').addEventListener('click', (e) => {
+          const favBtn = e.target.closest('[data-save-center]');
+          if (favBtn) {
+            const id = favBtn.getAttribute('data-save-center');
+            const ctr = CENTERS_DATA.find((c) => c.id === id);
+            if (state.savedCenters.has(id)) {
+              state.savedCenters.delete(id);
+              notify('Sede quitada de favoritos: ' + ctr.name);
+            } else {
+              state.savedCenters.add(id);
+              notify('Sede guardada en tus favoritas accesibles: ' + ctr.name);
+            }
+            renderAccessibleCenters();
+            return;
+          }
+          const useBtn = e.target.closest('[data-choose-center]');
+          if (useBtn) {
+            const name = useBtn.getAttribute('data-choose-center');
+            activateDualMode('manual');
+            const select = document.getElementById('manual-sede');
+            const exists = Array.from(select.options).some((o) => o.value === name);
+            if (!exists) {
+              const opt = document.createElement('option');
+              opt.value = name;
+              opt.textContent = name;
+              select.appendChild(opt);
+            }
+            select.value = name;
+            document.getElementById('titulo-dual').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            notify('Sede seleccionada en el formulario simplificado: ' + name);
+          }
+        });
+
+        /* --- PANTALLA 3: FAMILIA --- */
+        document.getElementById('search-familia').addEventListener('input', (e) => {
+          state.familySearch = e.target.value;
+          renderCalendar();
+          renderDocuments();
+          renderFamilyHistory();
+        });
+        document.getElementById('form-search-familia').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.familySearch = document.getElementById('search-familia').value;
+          renderCalendar();
+          renderDocuments();
+          renderFamilyHistory();
+          notify('Registros familiares actualizados según búsqueda.');
+        });
+
+        document.getElementById('family-member-filters').addEventListener('click', (e) => {
+          const pill = e.target.closest('.filter-pill');
+          if (!pill) return;
+          state.familyMemberFilter = pill.getAttribute('data-member');
+          setActivePill('#family-member-filters', state.familyMemberFilter, 'data-member');
+          renderCalendar();
+          renderDocuments();
+          renderFamilyHistory();
+          notify('Mostrando registros de: ' + pill.textContent.trim());
+        });
+
+        document.getElementById('btn-cal-prev').addEventListener('click', () => {
+          state.calendarMonth--;
+          if (state.calendarMonth < 0) { state.calendarMonth = 11; state.calendarYear--; }
+          renderCalendar();
+        });
+        document.getElementById('btn-cal-next').addEventListener('click', () => {
+          state.calendarMonth++;
+          if (state.calendarMonth > 11) { state.calendarMonth = 0; state.calendarYear++; }
+          renderCalendar();
+        });
+
+        document.getElementById('calendar-grid').addEventListener('click', (e) => {
+          const cell = e.target.closest('[data-cal-date]');
+          if (!cell) return;
+          state.selectedCalendarDate = cell.getAttribute('data-cal-date');
+          renderCalendar();
+        });
+
+        // Toggle formulario cita familiar
+        document.getElementById('btn-toggle-fam-booking').addEventListener('click', (e) => {
+          const form = document.getElementById('form-family-booking');
+          const willOpen = form.hidden;
+          form.hidden = !willOpen;
+          e.currentTarget.setAttribute('aria-expanded', String(willOpen));
+          e.currentTarget.textContent = willOpen ? 'Ocultar formulario' : '+ Nueva cita familiar';
+        });
+
+        document.getElementById('form-family-booking').addEventListener('submit', (e) => {
+          e.preventDefault();
+          ['err-fam-paciente', 'err-fam-especialidad', 'err-fam-sede', 'err-fam-fecha', 'err-fam-hora'].forEach(clearFieldError);
+
+          const member = document.getElementById('fam-paciente').value;
+          const specialty = document.getElementById('fam-especialidad').value;
+          const center = document.getElementById('fam-sede').value;
+          const date = document.getElementById('fam-fecha').value;
+          const time = document.getElementById('fam-hora').value;
+          const notes = document.getElementById('fam-notas').value.trim();
+
+          let valid = true;
+          if (!member) { setFieldError('err-fam-paciente', 'Selecciona el familiar representado.'); valid = false; }
+          if (!specialty) { setFieldError('err-fam-especialidad', 'Elige la especialidad.'); valid = false; }
+          if (!center) { setFieldError('err-fam-sede', 'Elige una sede municipal.'); valid = false; }
+          if (!date) { setFieldError('err-fam-fecha', 'Selecciona una fecha.'); valid = false; }
+          if (!time) { setFieldError('err-fam-hora', 'Indica una hora.'); valid = false; }
+
+          if (!valid) {
+            notify('Revisa los campos obligatorios para agendar la cita familiar.', 'error');
+            return;
+          }
+
+          state.appointments.push({
+            id: 'cit-' + Date.now(),
+            member,
+            specialty,
+            center,
+            date,
+            time,
+            status: 'Próxima',
+            notes: notes || 'Agendada por acompañante familiar.'
+          });
+
+          // Mover calendario al mes de la nueva cita
+          const parts = date.split('-');
+          state.calendarYear = parseInt(parts[0], 10);
+          state.calendarMonth = parseInt(parts[1], 10) - 1;
+          state.selectedCalendarDate = date;
+
+          document.getElementById('form-family-booking').reset();
+          document.getElementById('fam-fecha').value = '2026-12-20';
+          document.getElementById('fam-hora').value = '10:00';
+
+          renderCalendar();
+          renderFamilyHistory();
+          notify('Cita agendada a nombre de ' + member + ' (' + specialty + ').');
+        });
+
+        // Bóveda digital de documentos
+        document.getElementById('btn-toggle-doc-form').addEventListener('click', (e) => {
+          const form = document.getElementById('form-new-doc');
+          const willOpen = form.hidden;
+          form.hidden = !willOpen;
+          e.currentTarget.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) document.getElementById('doc-tipo').focus();
+        });
+
+        document.getElementById('btn-cancel-doc').addEventListener('click', () => {
+          document.getElementById('form-new-doc').hidden = true;
+          document.getElementById('btn-toggle-doc-form').setAttribute('aria-expanded', 'false');
+        });
+
+        document.getElementById('form-new-doc').addEventListener('submit', (e) => {
+          e.preventDefault();
+          ['err-doc-tipo', 'err-doc-familiar', 'err-doc-titulo', 'err-doc-codigo'].forEach(clearFieldError);
+
+          const type = document.getElementById('doc-tipo').value;
+          const member = document.getElementById('doc-familiar').value;
+          const title = document.getElementById('doc-titulo').value.trim();
+          const code = document.getElementById('doc-codigo').value.trim();
+
+          let valid = true;
+          if (!type) { setFieldError('err-doc-tipo', 'Selecciona el tipo de documento.'); valid = false; }
+          if (!member) { setFieldError('err-doc-familiar', 'Indica a qué familiar pertenece.'); valid = false; }
+          if (!title) { setFieldError('err-doc-titulo', 'Escribe un nombre descriptivo.'); valid = false; }
+          if (!code) { setFieldError('err-doc-codigo', 'Ingresa número de referencia o vigencia.'); valid = false; }
+
+          if (!valid) {
+            notify('Completa todos los campos del documento.', 'error');
+            return;
+          }
+
+          state.documents.unshift({
+            id: 'doc-' + Date.now(),
+            type,
+            member,
+            title,
+            code,
+            ready: true
+          });
+
+          document.getElementById('form-new-doc').reset();
+          document.getElementById('form-new-doc').hidden = true;
+          document.getElementById('btn-toggle-doc-form').setAttribute('aria-expanded', 'false');
+          renderDocuments();
+          notify('Documento guardado en la bóveda familiar de ' + member + '.');
+        });
+
+        document.getElementById('documents-grid').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-doc]');
+          if (toggleBtn) {
+            const id = toggleBtn.getAttribute('data-toggle-doc');
+            const doc = state.documents.find((d) => d.id === id);
+            if (doc) {
+              doc.ready = !doc.ready;
+              renderDocuments();
+              notify(doc.ready ? 'Documento marcado como listo para cita.' : 'Documento marcado como pendiente.');
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-doc]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-doc');
+            state.documents = state.documents.filter((d) => d.id !== id);
+            renderDocuments();
+            notify('Documento eliminado de la bóveda.');
+          }
+        });
+
+        // Historial familiar acciones
+        document.getElementById('family-history-list').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-cita]');
+          if (toggleBtn) {
+            const id = toggleBtn.getAttribute('data-toggle-cita');
+            const cit = state.appointments.find((c) => c.id === id);
+            if (cit) {
+              cit.status = cit.status === 'Realizada' ? 'Próxima' : 'Realizada';
+              renderCalendar();
+              renderFamilyHistory();
+              notify('Estado de cita actualizado a: ' + cit.status);
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-cita]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-cita');
+            state.appointments = state.appointments.filter((c) => c.id !== id);
+            renderCalendar();
+            renderFamilyHistory();
+            notify('Cita familiar cancelada.');
+          }
+        });
+
+        /* --- SALUDGUÍA IA --- */
+        document.getElementById('ai-pref-level').addEventListener('change', (e) => {
+          state.aiPrefs.level = e.target.value;
+          notify('Nivel de explicación actualizado: ' + e.target.options[e.target.selectedIndex].text);
+        });
+        document.getElementById('ai-pref-member').addEventListener('change', (e) => {
+          state.aiPrefs.member = e.target.value;
+          notify('Asistencia enfocada en: ' + state.aiPrefs.member);
+        });
+        document.getElementById('ai-pref-voice').addEventListener('change', (e) => {
+          state.aiPrefs.voice = e.target.checked;
+          notify(state.aiPrefs.voice ? 'Guía por voz de SaludGuía IA activada.' : 'Guía por voz de SaludGuía IA silenciada.');
+        });
+
+        document.querySelectorAll('.quick-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const prompt = chip.getAttribute('data-prompt');
+            addAiUserBubble(prompt);
+            generateAiResponse(prompt);
+          });
+        });
+
+        document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('ai-input');
+          const text = input.value.trim();
+          if (!text) {
+            notify('Escribe una pregunta o elige una consulta rápida.', 'error');
+            input.focus();
+            return;
+          }
+          addAiUserBubble(text);
+          input.value = '';
+          generateAiResponse(text);
+        });
+
+        document.getElementById('btn-ai-voice-input').addEventListener('click', () => {
+          const sampleByView = {
+            nuevos: '¿Qué es anamnesis y cómo reservo mi primera cita?',
+            accesibilidad: 'Ayúdame a reservar por voz en una sede con rampa',
+            familia: '¿Qué documentos necesita un adulto mayor para su consulta?'
+          };
+          const spoken = sampleByView[state.activeView] || sampleByView.nuevos;
+          document.getElementById('ai-input').value = spoken;
+          addAiUserBubble('🎙️ ' + spoken);
+          document.getElementById('ai-input').value = '';
+          generateAiResponse(spoken);
+          notify('Consulta por voz simulada enviada a SaludGuía IA.');
+        });
+
+        document.getElementById('btn-ai-dynamic').addEventListener('click', () => {
+          const triggerMsg = 'Dame una recomendación personalizada para esta sección';
+          addAiUserBubble(triggerMsg);
+          generateAiResponse(triggerMsg);
+        });
+
+        document.getElementById('ai-messages').addEventListener('click', (e) => {
+          const applyBtn = e.target.closest('[data-ai-apply]');
+          if (applyBtn) {
+            const card = document.getElementById(applyBtn.getAttribute('data-ai-apply'));
+            if (card) {
+              const payload = JSON.parse(card.dataset.payload || '{}');
+              applyAiPayload(payload, card);
+            }
+            return;
+          }
+          const dismissBtn = e.target.closest('[data-ai-dismiss]');
+          if (dismissBtn) {
+            const card = document.getElementById(dismissBtn.getAttribute('data-ai-dismiss'));
+            if (card) {
+              const actions = card.querySelector('.ai-rec-actions');
+              if (actions) actions.innerHTML = '<span class="ai-dismissed-tag">Sugerencia descartada por el usuario</span>';
+              card.classList.add('is-dismissed');
+              notify('Recomendación descartada. Tú mantienes el control.');
+            }
+          }
+        });
+      }
+
+      function initAiWelcome() {
+        addAiRecommendation({
+          title: '¡Hola! Soy SaludGuía IA',
+          body: 'Estoy aquí para explicarte términos médicos sin tecnicismos, ayudarte a reservar por voz y recordarte qué documentos llevar para tu familia.',
+          isWelcomeOnly: true
+        });
+        addAiRecommendation({
+          title: 'Ejemplo práctico: ¿Qué es el triaje?',
+          body: 'Es una revisión breve al llegar al centro (toman tu presión y temperatura) para saber qué tan pronto necesitas ver al médico. ¿Deseas empezar tu reserva en Medicina General?',
+          actionLabel: 'Usar recomendación',
+          actionPayload: { type: 'prefill-wizard', specialty: 'Medicina General' }
+        });
+      }
+
+      /* =================================================================
+         ARRANQUE DE LA PLATAFORMA
+      ================================================================= */
+      initDefaultDates();
+      bindEvents();
+      applyA11ySettings();
+      renderServices();
+      renderReminders();
+      renderAccessibleCenters();
+      renderCalendar();
+      renderDocuments();
+      renderFamilyHistory();
+      initAiWelcome();
+      updateGlobalMetrics();
+    })();
+  </script>
+</body>
+</html>
